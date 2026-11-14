@@ -278,7 +278,7 @@ A coluna `estoque.minimo` existe e `estoque.php` já usa para "baixo", mas não 
 
 **Aceite:** produzir 10 naninhas a partir de retalhos → saldo de retalhos cai, saldo de naninhas sobe, e as naninhas aparecem no wizard de doação.
 
-### [ ] 5.2 Doação sempre associada a projeto (RN020)
+### [x] 5.2 Doação sempre associada a projeto (RN020)
 **Problema:** `doacoes.php` infere o projeto pelos itens; quando os itens são de projetos diferentes, grava `projeto_id = NULL`, e essa doação some do gráfico "Distribuição por projeto".
 > ⚠ **Decisão da Ana:** (A) guardar o projeto **por item** — recomendado; ou (B) pedir o projeto no passo 1 e limitar os itens a ele.
 **Passos (opção A):**
