@@ -288,7 +288,7 @@ A coluna `estoque.minimo` existe e `estoque.php` já usa para "baixo", mas não 
 
 **Aceite:** uma doação com itens de "Alimentos" e "Higiene" aparece nas duas fatias do gráfico, com as vidas certas.
 
-### [ ] 5.3 Evidências ligadas à doação (RF015, RN028)
+### [x] 5.3 Evidências ligadas à doação (RF015, RN028)
 **Problema:** `evidencias` só tem `instituicao_id`; não há vínculo com a doação e a tela mostra só as 8 mais recentes.
 **Passos:**
 - Migration: `evidencias.doacao_id` (FK), `descricao`, `tipo` (foto/documento), `enviado_por`, `criado_em`.
