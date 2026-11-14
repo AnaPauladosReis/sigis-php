@@ -54,8 +54,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($acao === 'voltar_passo2') {
         $wizard['step'] = 2;
     } elseif ($acao === 'confirmar') {
+        $dataDoacao = isset($_POST['data_doacao']) ? $_POST['data_doacao'] : '';
+        $wizard['data_doacao'] = $dataDoacao;
         if (empty($wizard['instituicao_id']) || empty($wizard['selecoes'])) {
             $erro = 'Fluxo inválido, reinicie a doação.';
+        } elseif (!validar_data($dataDoacao)) {
+            $erro = 'Informe uma data válida para a doação (não futura).';
         } else {
             // recalcula vidas e valida saldo no momento da confirmacao
             $vidasTotal = 0;
@@ -79,8 +83,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$erro) {
                 $pdo->beginTransaction();
                 try {
-                    $stmt = $pdo->prepare('INSERT INTO doacoes (instituicao_id, projeto_id, data_doacao, vidas_impactadas, criado_por) VALUES (?, ?, CURDATE(), ?, ?)');
-                    $stmt->execute(array($wizard['instituicao_id'], $projetoId, $vidasTotal, $_SESSION['user_id']));
+                    $stmt = $pdo->prepare('INSERT INTO doacoes (instituicao_id, projeto_id, data_doacao, vidas_impactadas, criado_por) VALUES (?, ?, ?, ?, ?)');
+                    $stmt->execute(array($wizard['instituicao_id'], $projetoId, $dataDoacao, $vidasTotal, $_SESSION['user_id']));
                     $doacaoId = (int)$pdo->lastInsertId();
 
                     $stmtItem = $pdo->prepare('INSERT INTO doacao_itens (doacao_id, item_id, quantidade, projeto_id, vidas_impactadas) VALUES (?, ?, ?, ?, ?)');
@@ -91,8 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         estoque_movimentar($pdo, (int)$itemId, -$qtd, 'doacao', 'doacao', $doacaoId);
                     }
 
-                    // gera o numero sequencial do termo no padrao oficial "NNN/AAAA" (sequencia reinicia a cada ano)
-                    $ano = date('Y');
+                    // gera o numero sequencial do termo no padrao oficial "NNN/AAAA" (sequencia reinicia a cada ano da data da doacao)
+                    $ano = date('Y', strtotime($dataDoacao));
                     $ultimo = 0;
                     $stmt = $pdo->query("SELECT numero FROM termos WHERE numero LIKE '%/" . $ano . "'");
                     foreach ($stmt->fetchAll() as $row) {
@@ -102,8 +106,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $numero = sprintf('%03d', $ultimo + 1) . '/' . $ano;
 
-                    $stmt = $pdo->prepare('INSERT INTO termos (doacao_id, numero, emitido_em) VALUES (?, ?, CURDATE())');
-                    $stmt->execute(array($doacaoId, $numero));
+                    $stmt = $pdo->prepare('INSERT INTO termos (doacao_id, numero, emitido_em) VALUES (?, ?, ?)');
+                    $stmt->execute(array($doacaoId, $numero, $dataDoacao));
                     $termoId = (int)$pdo->lastInsertId();
 
                     $pdo->commit();
@@ -390,10 +394,16 @@ require __DIR__ . '/includes/layout_top.php';
       <div class="fw-semibold small" style="color:var(--accent-text)">Total de vidas impactadas nesta doação</div>
       <div class="fw-bold fs-3" style="color:var(--blue)"><?php echo fmt_num($vidasTotalPreview, 1); ?></div>
     </div>
-    <form method="post" class="d-flex justify-content-between">
+    <form method="post">
       <?php csrf_field(); ?>
-      <button type="submit" formnovalidate name="acao" value="voltar_passo2" class="btn btn-sigis-outline">Voltar</button>
-      <button type="submit" name="acao" value="confirmar" class="btn btn-sigis-green">Confirmar e Gerar Termo de Doação</button>
+      <div class="mb-3" style="max-width:220px">
+        <label class="form-label small fw-semibold">Data da doação</label>
+        <input type="date" name="data_doacao" class="form-control" value="<?php echo e($wizard['data_doacao'] ?? date('Y-m-d')); ?>" max="<?php echo date('Y-m-d'); ?>" required>
+      </div>
+      <div class="d-flex justify-content-between">
+        <button type="submit" formnovalidate name="acao" value="voltar_passo2" class="btn btn-sigis-outline">Voltar</button>
+        <button type="submit" name="acao" value="confirmar" class="btn btn-sigis-green">Confirmar e Gerar Termo de Doação</button>
+      </div>
     </form>
   </div>
 <?php } ?>
