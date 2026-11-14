@@ -301,7 +301,7 @@ A coluna `estoque.minimo` existe e `estoque.php` já usa para "baixo", mas não 
 
 **Aceite:** anexar uma foto pelo termo 009/2026 e vê-la na página do termo e da instituição.
 
-### [ ] 5.4 Histórico de movimentações e ajuste de estoque (RF013, RN016, RN030)
+### [x] 5.4 Histórico de movimentações e ajuste de estoque (RF013, RN016, RN030)
 **Passos:**
 - Tabela `movimentacoes (id, item_id, tipo, quantidade, saldo_apos, ref_tipo, ref_id, motivo, usuario_id, criado_em)`, com tipos: `entrada`, `doacao`, `producao_consumo`, `producao_gerado`, `ajuste`, `troca`.
 - `estoque_movimentar()` (tarefa 2.1) passa a gravar nela.
