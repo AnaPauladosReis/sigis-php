@@ -11,9 +11,8 @@ $data = $_POST['data_producao'];
 $projetoId = !empty($_POST['projeto_id']) ? (int)$_POST['projeto_id'] : null;
 $itemId = (int)$_POST['item_consumido_id'];
 $qtdConsumida = (float)$_POST['qtd_consumida'];
-$produto = trim($_POST['produto_gerado']);
+$itemGeradoId = (int)$_POST['item_gerado_id'];
 $qtdGerada = (float)$_POST['quantidade_gerada'];
-$unidadeGerada = trim($_POST['unidade_gerada']);
 $residuo = ($_POST['residuo_kg'] !== '') ? (float)$_POST['residuo_kg'] : 0;
 
 if (!validar_data($data)) {
@@ -32,6 +31,10 @@ if (!validar_numero_positivo($qtdGerada)) {
     flash_set('Informe uma quantidade gerada válida.', 'danger');
     redirect('producao.php');
 }
+if (!existe_id($pdo, 'itens', $itemGeradoId)) {
+    flash_set('Produto gerado inválido.', 'danger');
+    redirect('producao.php');
+}
 if ($projetoId !== null && !existe_id($pdo, 'projetos', $projetoId)) {
     flash_set('Projeto inválido.', 'danger');
     redirect('producao.php');
@@ -39,11 +42,16 @@ if ($projetoId !== null && !existe_id($pdo, 'projetos', $projetoId)) {
 
 $pdo->beginTransaction();
 try {
-    $stmt = $pdo->prepare('INSERT INTO producoes (data_producao, projeto_id, item_consumido_id, qtd_consumida, produto_gerado, quantidade_gerada, unidade_gerada, residuo_kg, criado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-    $stmt->execute(array($data, $projetoId, $itemId, $qtdConsumida, $produto, $qtdGerada, $unidadeGerada, $residuo, $_SESSION['user_id']));
+    $stmt = $pdo->prepare('SELECT nome, unidade FROM itens WHERE id = ?');
+    $stmt->execute(array($itemGeradoId));
+    $itemGerado = $stmt->fetch();
+
+    $stmt = $pdo->prepare('INSERT INTO producoes (data_producao, projeto_id, item_consumido_id, qtd_consumida, produto_gerado, item_gerado_id, quantidade_gerada, unidade_gerada, residuo_kg, criado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $stmt->execute(array($data, $projetoId, $itemId, $qtdConsumida, $itemGerado['nome'], $itemGeradoId, $qtdGerada, $itemGerado['unidade'], $residuo, $_SESSION['user_id']));
     $producaoId = (int)$pdo->lastInsertId();
 
     estoque_movimentar($pdo, $itemId, -$qtdConsumida, 'producao_consumo', 'producao', $producaoId);
+    estoque_movimentar($pdo, $itemGeradoId, $qtdGerada, 'producao_gerado', 'producao', $producaoId);
 
     $pdo->commit();
     flash_set('Produção registrada e estoque atualizado.');

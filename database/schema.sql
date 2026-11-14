@@ -268,6 +268,7 @@ CREATE TABLE producoes (
   item_consumido_id INT,
   qtd_consumida DECIMAL(12,3),
   produto_gerado VARCHAR(150),
+  item_gerado_id INT NULL,
   quantidade_gerada DECIMAL(12,3),
   unidade_gerada VARCHAR(20),
   residuo_kg DECIMAL(12,3) DEFAULT 0,
@@ -275,6 +276,7 @@ CREATE TABLE producoes (
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (projeto_id) REFERENCES projetos(id),
   FOREIGN KEY (item_consumido_id) REFERENCES itens(id),
+  FOREIGN KEY (item_gerado_id) REFERENCES itens(id),
   FOREIGN KEY (criado_por) REFERENCES usuarios(id)
 ) ENGINE=InnoDB;
 
