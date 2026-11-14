@@ -343,9 +343,16 @@ CREATE TABLE termos (
 CREATE TABLE evidencias (
   id INT AUTO_INCREMENT PRIMARY KEY,
   instituicao_id INT,
+  doacao_id INT NULL,
   arquivo VARCHAR(255) NOT NULL,
+  descricao VARCHAR(255) NULL,
+  tipo VARCHAR(20) NOT NULL DEFAULT 'foto',
   data_evidencia DATE NOT NULL,
-  FOREIGN KEY (instituicao_id) REFERENCES instituicoes(id)
+  enviado_por INT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (instituicao_id) REFERENCES instituicoes(id),
+  FOREIGN KEY (doacao_id) REFERENCES doacoes(id),
+  FOREIGN KEY (enviado_por) REFERENCES usuarios(id)
 ) ENGINE=InnoDB;
 
 -- Evidencias de exemplo ficam em database/seed_dados_teste.sql (os arquivos

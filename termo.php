@@ -31,7 +31,19 @@ if ($termo) {
     $itens = $stmt->fetchAll();
 }
 
-$termosTodos = $pdo->query('SELECT t.id, t.numero, t.emitido_em, i.nome as instituicao_nome FROM termos t JOIN doacoes d ON d.id = t.doacao_id JOIN instituicoes i ON i.id = d.instituicao_id ORDER BY t.id DESC LIMIT 10')->fetchAll();
+$evidenciasDoTermo = array();
+if ($termo) {
+    $stmt = $pdo->prepare('SELECT * FROM evidencias WHERE doacao_id = ? ORDER BY criado_em DESC');
+    $stmt->execute(array($termo['doacao_id']));
+    $evidenciasDoTermo = $stmt->fetchAll();
+}
+
+$termosTodos = $pdo->query(
+    "SELECT t.id, t.numero, t.emitido_em, i.nome as instituicao_nome,
+            EXISTS(SELECT 1 FROM evidencias ev WHERE ev.doacao_id = t.doacao_id) AS tem_evidencia
+     FROM termos t JOIN doacoes d ON d.id = t.doacao_id JOIN instituicoes i ON i.id = d.instituicao_id
+     ORDER BY t.id DESC LIMIT 10"
+)->fetchAll();
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
@@ -42,6 +54,7 @@ require __DIR__ . '/includes/layout_top.php';
   </div>
   <?php if ($termo) { ?>
     <div class="d-flex gap-2">
+      <button class="btn btn-sigis-outline" data-bs-toggle="modal" data-bs-target="#modalEvidenciaTermo">+ Evidência</button>
       <button class="btn btn-sigis-outline" onclick="window.print()">Imprimir</button>
       <button class="btn btn-sigis" onclick="window.print()">Exportar PDF</button>
     </div>
@@ -96,24 +109,96 @@ require __DIR__ . '/includes/layout_top.php';
       <div class="termo-assinatura-cargo"><?php echo e(TERMO_SIGNATARIO_CARGO); ?></div>
     </div>
   </div>
+
+  <div class="card no-print mb-4">
+    <div class="p-3 pb-2 fw-semibold" style="font-size:.9rem">Evidências desta doação</div>
+    <div class="row g-3 p-3 pt-0">
+      <?php foreach ($evidenciasDoTermo as $ev) {
+          $path = 'uploads/evidencias/' . $ev['arquivo'];
+          $exists = file_exists(__DIR__ . '/' . $path);
+      ?>
+        <div class="col-6 col-md-3">
+          <div class="card h-100 overflow-hidden">
+            <div class="evid-thumb">
+              <?php if ($ev['tipo'] === 'documento') { ?>
+                <a href="<?php echo e($path); ?>" target="_blank" rel="noopener" class="small text-decoration-none d-flex align-items-center justify-content-center h-100"><i class="bi bi-file-earmark-pdf fs-1"></i></a>
+              <?php } elseif ($exists) { ?>
+                <img src="<?php echo e($path); ?>" alt="">
+              <?php } else { ?>
+                <div class="small font-monospace text-muted"><?php echo e($ev['arquivo']); ?></div>
+              <?php } ?>
+            </div>
+            <div class="p-2 small">
+              <div class="text-muted"><?php echo e(date('d/m/Y', strtotime($ev['data_evidencia']))); ?></div>
+              <?php if ($ev['descricao']) { ?><div class="text-dark"><?php echo e($ev['descricao']); ?></div><?php } ?>
+            </div>
+          </div>
+        </div>
+      <?php } ?>
+      <?php if (!count($evidenciasDoTermo)) { ?>
+        <div class="text-muted small">Nenhuma evidência anexada a esta doação ainda.</div>
+      <?php } ?>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalEvidenciaTermo" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post" action="evidencias_salvar.php" enctype="multipart/form-data">
+        <?php csrf_field(); ?>
+        <input type="hidden" name="doacao_id" value="<?php echo $termo['doacao_id']; ?>">
+        <input type="hidden" name="termo_id" value="<?php echo $termo['id']; ?>">
+        <div class="modal-header">
+          <h5 class="modal-title">Anexar Evidência · <?php echo e($doacao['instituicao_nome']); ?></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2 mb-3">
+            <div class="col">
+              <label class="form-label small fw-semibold">Data</label>
+              <input type="date" name="data_evidencia" class="form-control" value="<?php echo date('Y-m-d'); ?>" required>
+            </div>
+            <div class="col">
+              <label class="form-label small fw-semibold">Arquivo (imagem ou PDF)</label>
+              <input type="file" name="arquivo" class="form-control" accept="image/*,application/pdf" required>
+            </div>
+          </div>
+          <div class="mb-1">
+            <label class="form-label small fw-semibold">Descrição (opcional)</label>
+            <input type="text" name="descricao" class="form-control" placeholder="Ex: Entrega na instituição">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sigis-outline" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-sigis">Enviar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 <?php } ?>
 
 <div class="card no-print">
   <div class="p-3 pb-2 fw-semibold" style="font-size:.9rem">Termos emitidos recentemente</div>
   <div class="table-responsive">
     <table class="table table-sigis mb-0">
-      <thead><tr><th class="ps-3">Número</th><th>Instituição</th><th>Emitido em</th><th class="pe-3"></th></tr></thead>
+      <thead><tr><th class="ps-3">Número</th><th>Instituição</th><th>Emitido em</th><th>Evidência</th><th class="pe-3"></th></tr></thead>
       <tbody>
         <?php foreach ($termosTodos as $t) { ?>
           <tr>
             <td class="ps-3 fw-medium text-dark"><?php echo e($t['numero']); ?></td>
             <td><?php echo e($t['instituicao_nome']); ?></td>
             <td><?php echo e(date('d/m/Y', strtotime($t['emitido_em']))); ?></td>
+            <td>
+              <?php if (!$t['tem_evidencia']) { ?>
+                <span class="badge rounded-pill" style="background:#FBEDE3;color:#C1662F;font-weight:700">Sem evidência</span>
+              <?php } else { ?>
+                <span class="badge rounded-pill" style="background:#E8F5EC;color:#2E8B57;font-weight:700">Com evidência</span>
+              <?php } ?>
+            </td>
             <td class="pe-3"><a href="termo.php?id=<?php echo $t['id']; ?>" target="_blank" rel="noopener">Ver</a></td>
           </tr>
         <?php } ?>
         <?php if (!count($termosTodos)) { ?>
-          <tr><td colspan="4" class="text-center text-muted py-3">Nenhum termo emitido ainda.</td></tr>
+          <tr><td colspan="5" class="text-center text-muted py-3">Nenhum termo emitido ainda.</td></tr>
         <?php } ?>
       </tbody>
     </table>

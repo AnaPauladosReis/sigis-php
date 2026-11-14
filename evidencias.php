@@ -2,8 +2,31 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
 
-$sql = "SELECT ev.*, i.nome as instituicao_nome FROM evidencias ev LEFT JOIN instituicoes i ON i.id = ev.instituicao_id ORDER BY ev.data_evidencia DESC, ev.id DESC LIMIT 8";
-$evidencias = $pdo->query($sql)->fetchAll();
+$porPagina = 12;
+$pagina = isset($_GET['pagina']) ? max(1, (int)$_GET['pagina']) : 1;
+$instituicaoId = isset($_GET['instituicao_id']) && $_GET['instituicao_id'] !== '' ? (int)$_GET['instituicao_id'] : null;
+$dataInicio = isset($_GET['data_inicio']) && $_GET['data_inicio'] !== '' ? $_GET['data_inicio'] : null;
+$dataFim = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['data_fim'] : null;
+
+$where = array();
+$params = array();
+if ($instituicaoId) { $where[] = 'ev.instituicao_id = ?'; $params[] = $instituicaoId; }
+if ($dataInicio) { $where[] = 'ev.data_evidencia >= ?'; $params[] = $dataInicio; }
+if ($dataFim) { $where[] = 'ev.data_evidencia <= ?'; $params[] = $dataFim; }
+$whereSql = count($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM evidencias ev $whereSql");
+$stmt->execute($params);
+$totalEvidencias = (int)$stmt->fetchColumn();
+$totalPaginas = max(1, (int)ceil($totalEvidencias / $porPagina));
+$pagina = min($pagina, $totalPaginas);
+$offset = ($pagina - 1) * $porPagina;
+
+$sql = "SELECT ev.*, i.nome as instituicao_nome FROM evidencias ev LEFT JOIN instituicoes i ON i.id = ev.instituicao_id $whereSql ORDER BY ev.data_evidencia DESC, ev.id DESC LIMIT $porPagina OFFSET $offset";
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$evidencias = $stmt->fetchAll();
+
 $instituicoes = $pdo->query('SELECT * FROM instituicoes ORDER BY nome')->fetchAll();
 
 $relatorios = array(
@@ -15,6 +38,16 @@ $relatorios = array(
     array('nome' => 'Vidas Impactadas', 'periodo' => 'Consolidado geral', 'tipo' => 'vidas'),
 );
 
+function evidencias_query_string($overrides) {
+    $atual = array(
+        'instituicao_id' => $_GET['instituicao_id'] ?? '',
+        'data_inicio' => $_GET['data_inicio'] ?? '',
+        'data_fim' => $_GET['data_fim'] ?? '',
+        'pagina' => $_GET['pagina'] ?? '1',
+    );
+    return http_build_query(array_merge($atual, $overrides));
+}
+
 require __DIR__ . '/includes/layout_top.php';
 ?>
 <div class="d-flex justify-content-between align-items-start mb-3">
@@ -25,8 +58,28 @@ require __DIR__ . '/includes/layout_top.php';
   <button class="btn btn-sigis" data-bs-toggle="modal" data-bs-target="#modalEvidencia">+ Nova Evidência</button>
 </div>
 
-<div class="fw-semibold mb-2" style="font-size:.9rem">Evidências recentes</div>
-<div class="row g-3 mb-4">
+<div class="fw-semibold mb-2" style="font-size:.9rem">Evidências</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select name="instituicao_id" class="form-select form-select-sm">
+      <option value="">Todas as instituições</option>
+      <?php foreach ($instituicoes as $i) { ?>
+        <option value="<?php echo $i['id']; ?>" <?php echo $instituicaoId == $i['id'] ? 'selected' : ''; ?>><?php echo e($i['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <input type="date" name="data_inicio" class="form-control form-control-sm" value="<?php echo e($dataInicio); ?>" placeholder="De">
+  </div>
+  <div class="col-auto">
+    <input type="date" name="data_fim" class="form-control form-control-sm" value="<?php echo e($dataFim); ?>" placeholder="Até">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-sigis btn-sm">Filtrar</button>
+  </div>
+</form>
+
+<div class="row g-3 mb-3">
   <?php foreach ($evidencias as $ev) {
       $path = 'uploads/evidencias/' . $ev['arquivo'];
       $exists = file_exists(__DIR__ . '/' . $path);
@@ -34,7 +87,9 @@ require __DIR__ . '/includes/layout_top.php';
     <div class="col-6 col-md-3">
       <div class="card h-100 overflow-hidden">
         <div class="evid-thumb">
-          <?php if ($exists) { ?>
+          <?php if ($ev['tipo'] === 'documento') { ?>
+            <a href="<?php echo e($path); ?>" target="_blank" rel="noopener" class="small text-decoration-none d-flex align-items-center justify-content-center h-100"><i class="bi bi-file-earmark-pdf fs-1"></i></a>
+          <?php } elseif ($exists) { ?>
             <img src="<?php echo e($path); ?>" alt="">
           <?php } else { ?>
             <div class="small font-monospace text-muted"><?php echo e($ev['arquivo']); ?></div>
@@ -48,9 +103,21 @@ require __DIR__ . '/includes/layout_top.php';
     </div>
   <?php } ?>
   <?php if (!count($evidencias)) { ?>
-    <div class="text-muted small">Nenhuma evidência cadastrada ainda.</div>
+    <div class="text-muted small">Nenhuma evidência encontrada.</div>
   <?php } ?>
 </div>
+
+<?php if ($totalPaginas > 1) { ?>
+  <nav class="mb-4">
+    <ul class="pagination pagination-sm">
+      <?php for ($p = 1; $p <= $totalPaginas; $p++) { ?>
+        <li class="page-item <?php echo $p === $pagina ? 'active' : ''; ?>">
+          <a class="page-link" href="?<?php echo e(evidencias_query_string(array('pagina' => $p))); ?>"><?php echo $p; ?></a>
+        </li>
+      <?php } ?>
+    </ul>
+  </nav>
+<?php } ?>
 
 <div class="fw-semibold mb-2" style="font-size:.9rem">Relatórios gerenciais</div>
 <div class="row g-3">
@@ -91,9 +158,13 @@ require __DIR__ . '/includes/layout_top.php';
             <input type="date" name="data_evidencia" class="form-control" value="<?php echo date('Y-m-d'); ?>" required>
           </div>
           <div class="col">
-            <label class="form-label small fw-semibold">Arquivo (imagem)</label>
-            <input type="file" name="arquivo" class="form-control" accept="image/*" required>
+            <label class="form-label small fw-semibold">Arquivo (imagem ou PDF)</label>
+            <input type="file" name="arquivo" class="form-control" accept="image/*,application/pdf" required>
           </div>
+        </div>
+        <div class="mb-1">
+          <label class="form-label small fw-semibold">Descrição (opcional)</label>
+          <input type="text" name="descricao" class="form-control">
         </div>
       </div>
       <div class="modal-footer">
