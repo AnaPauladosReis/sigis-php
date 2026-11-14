@@ -267,7 +267,7 @@ A coluna `estoque.minimo` existe e `estoque.php` já usa para "baixo", mas não 
 
 ## Fase 5 — Fluxo de negócio (P1)
 
-### [ ] 5.1 Produção social gera itens no estoque (RN017, RN018)
+### [x] 5.1 Produção social gera itens no estoque (RN017, RN018)
 **Problema:** `produto_gerado` é texto livre e a quantidade gerada **não entra no estoque** — o produto da produção não pode ser doado depois.
 > ⚠ **Decisão da Ana:** o produto gerado deve ser sempre um item já cadastrado (ex.: "Naninhas") ou pode ser criado na hora?
 **Passos (proposta):**
