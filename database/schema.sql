@@ -225,6 +225,27 @@ CREATE TABLE estoque (
   FOREIGN KEY (item_id) REFERENCES itens(id)
 ) ENGINE=InnoDB;
 
+-- Historico de toda movimentacao de estoque (entrada, doacao,
+-- producao_consumo, producao_gerado, ajuste, troca). quantidade e sempre
+-- assinada; SUM(quantidade) por item deve bater com estoque.saldo.
+CREATE TABLE movimentacoes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  item_id INT NOT NULL,
+  tipo VARCHAR(20) NOT NULL,
+  quantidade DECIMAL(12,3) NOT NULL,
+  saldo_apos DECIMAL(12,3) NOT NULL,
+  ref_tipo VARCHAR(30) NULL,
+  ref_id INT NULL,
+  motivo VARCHAR(255) NULL,
+  usuario_id INT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (item_id) REFERENCES itens(id),
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+  INDEX idx_movimentacoes_item (item_id),
+  INDEX idx_movimentacoes_tipo (tipo),
+  INDEX idx_movimentacoes_criado_em (criado_em)
+) ENGINE=InnoDB;
+
 -- Toda instituicao comeca com saldo zerado; o estoque real e alimentado
 -- pelas Entradas de Materiais (a importar separadamente da planilha).
 INSERT INTO estoque (item_id, saldo, minimo)

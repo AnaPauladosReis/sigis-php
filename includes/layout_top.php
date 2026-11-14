@@ -20,6 +20,7 @@ $screenTitles = array(
     'termo' => 'Termo de Doação',
     'evidencias' => 'Evidências & Relatórios',
     'origens' => 'Origens das Entradas',
+    'movimentacoes' => 'Histórico de Movimentações',
     'usuarios' => 'Usuários',
     'perfil' => 'Meu Perfil',
 );

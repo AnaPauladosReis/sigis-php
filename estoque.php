@@ -27,7 +27,10 @@ unset($e);
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
-<div class="fw-bold mb-1" style="font-size:1.35rem">Estoque de Itens</div>
+<div class="d-flex justify-content-between align-items-start mb-1">
+  <div class="fw-bold" style="font-size:1.35rem">Estoque de Itens</div>
+  <a href="movimentacoes.php" class="btn btn-sigis-outline">Histórico de Movimentações</a>
+</div>
 <div class="text-muted mb-3">Saldos disponíveis para produção social e doação</div>
 
 <form method="get" class="mb-3">
@@ -55,9 +58,14 @@ require __DIR__ . '/includes/layout_top.php';
             <td class="pe-3"><span class="badge rounded-pill" style="background:<?php echo $statusBg; ?>;color:<?php echo $statusColor; ?>;font-weight:700"><?php echo $statusLabel; ?></span></td>
             <?php if ($u['perfil'] === 'Administrador') { ?>
               <td class="pe-3 text-end">
-                <button type="button" class="btn btn-sm btn-icon-edit" title="Editar estoque mínimo" data-bs-toggle="modal" data-bs-target="#modalMinimo<?php echo $e['item_id']; ?>">
-                  <i class="bi bi-pencil"></i>
-                </button>
+                <div class="d-flex gap-1 justify-content-end flex-nowrap">
+                  <button type="button" class="btn btn-sm btn-icon-edit" title="Editar estoque mínimo" data-bs-toggle="modal" data-bs-target="#modalMinimo<?php echo $e['item_id']; ?>">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-icon-edit" title="Ajustar estoque" data-bs-toggle="modal" data-bs-target="#modalAjuste<?php echo $e['item_id']; ?>">
+                    <i class="bi bi-sliders"></i>
+                  </button>
+                </div>
               </td>
             <?php } ?>
           </tr>
@@ -89,6 +97,34 @@ require __DIR__ . '/includes/layout_top.php';
           <div class="modal-footer">
             <button type="button" class="btn btn-sigis-outline" data-bs-dismiss="modal">Cancelar</button>
             <button type="submit" class="btn btn-sigis">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalAjuste<?php echo $e['item_id']; ?>" tabindex="-1">
+      <div class="modal-dialog">
+        <form class="modal-content" method="post" action="estoque_ajustar.php">
+          <?php csrf_field(); ?>
+          <input type="hidden" name="item_id" value="<?php echo $e['item_id']; ?>">
+          <div class="modal-header">
+            <h5 class="modal-title">Ajustar Estoque · <?php echo e($e['item_nome']); ?></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="text-muted small mb-2">Saldo atual: <?php echo fmt_num_min($e['saldo']); ?> <?php echo e($e['unidade']); ?></div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Quantidade (use negativo para baixar)</label>
+              <input type="number" step="0.001" name="delta" class="form-control" placeholder="Ex: -2 ou 5" required>
+            </div>
+            <div class="mb-1">
+              <label class="form-label small fw-semibold">Motivo</label>
+              <textarea name="motivo" class="form-control" rows="2" required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sigis-outline" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-sigis">Ajustar</button>
           </div>
         </form>
       </div>
