@@ -311,7 +311,7 @@ A coluna `estoque.minimo` existe e `estoque.php` já usa para "baixo", mas não 
 
 **Aceite:** para qualquer item, a soma das movimentações bate com `estoque.saldo`.
 
-### [ ] 5.5 Data da doação
+### [x] 5.5 Data da doação
 Hoje `data_doacao` é sempre `CURDATE()`. Permitir informar a data no passo 3 (padrão: hoje, sem datas futuras), para lançar doações retroativas da planilha.
 **Aceite:** registrar uma doação com data de 15/10/2026 e o termo sai com essa data.
 
