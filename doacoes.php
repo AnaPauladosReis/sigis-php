@@ -83,9 +83,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute(array($wizard['instituicao_id'], $projetoId, $vidasTotal, $_SESSION['user_id']));
                     $doacaoId = (int)$pdo->lastInsertId();
 
-                    $stmtItem = $pdo->prepare('INSERT INTO doacao_itens (doacao_id, item_id, quantidade) VALUES (?, ?, ?)');
+                    $stmtItem = $pdo->prepare('INSERT INTO doacao_itens (doacao_id, item_id, quantidade, projeto_id, vidas_impactadas) VALUES (?, ?, ?, ?, ?)');
                     foreach ($wizard['selecoes'] as $itemId => $qtd) {
-                        $stmtItem->execute(array($doacaoId, $itemId, $qtd));
+                        $itemProjetoId = !empty($itensPorId[$itemId]['projeto_id']) ? (int)$itensPorId[$itemId]['projeto_id'] : null;
+                        $itemVidas = round($qtd * (float)$itensPorId[$itemId]['multiplicador'], 1);
+                        $stmtItem->execute(array($doacaoId, $itemId, $qtd, $itemProjetoId, $itemVidas));
                         estoque_movimentar($pdo, (int)$itemId, -$qtd, 'doacao', 'doacao', $doacaoId);
                     }
 

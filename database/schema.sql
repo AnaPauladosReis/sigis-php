@@ -299,8 +299,11 @@ CREATE TABLE doacao_itens (
   doacao_id INT NOT NULL,
   item_id INT NOT NULL,
   quantidade DECIMAL(12,3) NOT NULL,
+  projeto_id INT NULL,
+  vidas_impactadas DECIMAL(10,1) NOT NULL DEFAULT 0,
   FOREIGN KEY (doacao_id) REFERENCES doacoes(id),
-  FOREIGN KEY (item_id) REFERENCES itens(id)
+  FOREIGN KEY (item_id) REFERENCES itens(id),
+  FOREIGN KEY (projeto_id) REFERENCES projetos(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE termos (

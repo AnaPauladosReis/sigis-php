@@ -58,7 +58,7 @@ foreach ($meses as $ym => $total) {
 
 // ---- Distribuicao de vidas impactadas por projeto ----
 $distribuicaoLegenda = array();
-$stmt = $pdo->query("SELECT p.nome, COALESCE(SUM(d.vidas_impactadas),0) as vidas FROM doacoes d JOIN projetos p ON p.id = d.projeto_id GROUP BY p.id, p.nome HAVING vidas > 0 ORDER BY vidas DESC");
+$stmt = $pdo->query("SELECT p.nome, COALESCE(SUM(di.vidas_impactadas),0) as vidas FROM doacao_itens di JOIN projetos p ON p.id = di.projeto_id GROUP BY p.id, p.nome HAVING vidas > 0 ORDER BY vidas DESC");
 $rows = $stmt->fetchAll();
 $totalVidasProjetos = 0;
 foreach ($rows as $r) { $totalVidasProjetos += (float)$r['vidas']; }
