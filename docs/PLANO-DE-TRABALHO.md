@@ -319,7 +319,7 @@ Hoje `data_doacao` é sempre `CURDATE()`. Permitir informar a data no passo 3 (p
 
 ## Fase 6 — Auditoria (P1)
 
-### [ ] 6.1 Log de auditoria (RF020, RN030, RN034, RNF008)
+### [x] 6.1 Log de auditoria (RF020, RN030, RN034, RNF008)
 **Passos:**
 - Tabela `auditoria (id, usuario_id, acao, entidade, entidade_id, antes JSON, depois JSON, ip, criado_em)`.
 - Helper `auditar($pdo, $acao, $entidade, $id, $antes, $depois)` chamado em todo insert/update dos `*_salvar.php`, na confirmação de doação, na emissão de termo, no upload de evidência, em login/logout e falhas de login.
