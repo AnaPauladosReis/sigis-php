@@ -108,8 +108,8 @@ $flash = flash_get();
     <div class="sigis-topbar d-flex align-items-center justify-content-between px-4">
       <div class="fw-semibold" style="font-size:.95rem"><?php echo e($pageTitle); ?></div>
       <div class="d-flex align-items-center gap-3">
-        <form class="d-none d-md-block" action="#" onsubmit="return false">
-          <input type="text" class="form-control form-control-sm" placeholder="Buscar em SIGIS..." style="width:220px">
+        <form class="d-none d-md-block" action="busca.php" method="get">
+          <input type="text" name="q" class="form-control form-control-sm" placeholder="Buscar em SIGIS..." style="width:220px" value="<?php echo e(isset($_GET['q']) && $active === 'busca' ? $_GET['q'] : ''); ?>">
         </form>
         <div class="text-muted small"><?php echo date('d M Y'); ?></div>
       </div>
