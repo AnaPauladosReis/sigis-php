@@ -9,17 +9,23 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute(array('%' . $q . '%'));
 $projetos = $stmt->fetchAll();
 
-$stmtGrupos = $pdo->prepare('SELECT COUNT(DISTINCT i.grupo_id) FROM entradas e JOIN itens i ON i.id = e.item_id WHERE e.projeto_id = ?');
-$stmtItens = $pdo->prepare('SELECT COALESCE(SUM(quantidade),0) FROM entradas WHERE projeto_id = ?');
-$stmtVidas = $pdo->prepare('SELECT COALESCE(SUM(vidas_impactadas),0) FROM doacoes WHERE projeto_id = ?');
-
+// Agregados calculados de uma vez (1 consulta por metrica, nao 1 por projeto) para evitar N+1.
+$gruposPorProjeto = array();
+foreach ($pdo->query('SELECT e.projeto_id, COUNT(DISTINCT i.grupo_id) AS total FROM entradas e JOIN itens i ON i.id = e.item_id GROUP BY e.projeto_id') as $row) {
+    $gruposPorProjeto[$row['projeto_id']] = (int)$row['total'];
+}
+$itensPorProjeto = array();
+foreach ($pdo->query('SELECT projeto_id, COALESCE(SUM(quantidade),0) AS total FROM entradas GROUP BY projeto_id') as $row) {
+    $itensPorProjeto[$row['projeto_id']] = (float)$row['total'];
+}
+$vidasPorProjeto = array();
+foreach ($pdo->query('SELECT projeto_id, COALESCE(SUM(vidas_impactadas),0) AS total FROM doacoes GROUP BY projeto_id') as $row) {
+    $vidasPorProjeto[$row['projeto_id']] = (float)$row['total'];
+}
 foreach ($projetos as &$p) {
-    $stmtGrupos->execute(array($p['id']));
-    $p['grupos'] = (int)$stmtGrupos->fetchColumn();
-    $stmtItens->execute(array($p['id']));
-    $p['itensDoados'] = (float)$stmtItens->fetchColumn();
-    $stmtVidas->execute(array($p['id']));
-    $p['vidas'] = (float)$stmtVidas->fetchColumn();
+    $p['grupos'] = isset($gruposPorProjeto[$p['id']]) ? $gruposPorProjeto[$p['id']] : 0;
+    $p['itensDoados'] = isset($itensPorProjeto[$p['id']]) ? $itensPorProjeto[$p['id']] : 0.0;
+    $p['vidas'] = isset($vidasPorProjeto[$p['id']]) ? $vidasPorProjeto[$p['id']] : 0.0;
 }
 unset($p);
 
@@ -53,7 +59,7 @@ require __DIR__ . '/includes/layout_top.php';
     <div class="col-md-6">
       <div class="card p-3 h-100">
         <div class="d-flex justify-content-between align-items-start mb-2">
-          <div class="fw-bold" style="font-size:1rem"><?php echo e($p['nome']); ?></div>
+          <a href="projeto.php?id=<?php echo $p['id']; ?>" class="fw-bold text-dark text-decoration-none" style="font-size:1rem"><?php echo e($p['nome']); ?></a>
           <div class="d-flex align-items-center gap-2">
             <span class="badge rounded-pill" style="background:<?php echo $badgeBg; ?>;color:<?php echo $badgeColor; ?>;font-weight:700"><?php echo e($p['status']); ?></span>
             <button type="button" class="btn btn-sm btn-icon-edit" title="Editar projeto" data-bs-toggle="modal" data-bs-target="#modalEditProjeto<?php echo $p['id']; ?>">
