@@ -38,12 +38,36 @@ if ($termo) {
     $evidenciasDoTermo = $stmt->fetchAll();
 }
 
-$termosTodos = $pdo->query(
+// ---- Listagem de todos os termos, com busca e paginacao (RF014, RF024) ----
+$numeroBusca = isset($_GET['numero']) && trim($_GET['numero']) !== '' ? trim($_GET['numero']) : null;
+$instituicaoIdBusca = isset($_GET['instituicao_id']) && $_GET['instituicao_id'] !== '' ? (int)$_GET['instituicao_id'] : null;
+$dataInicioBusca = isset($_GET['data_inicio']) && $_GET['data_inicio'] !== '' ? $_GET['data_inicio'] : null;
+$dataFimBusca = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['data_fim'] : null;
+
+$whereTermos = array();
+$paramsTermos = array();
+if ($numeroBusca) { $whereTermos[] = 't.numero LIKE ?'; $paramsTermos[] = '%' . $numeroBusca . '%'; }
+if ($instituicaoIdBusca) { $whereTermos[] = 'd.instituicao_id = ?'; $paramsTermos[] = $instituicaoIdBusca; }
+if ($dataInicioBusca) { $whereTermos[] = 't.emitido_em >= ?'; $paramsTermos[] = $dataInicioBusca; }
+if ($dataFimBusca) { $whereTermos[] = 't.emitido_em <= ?'; $paramsTermos[] = $dataFimBusca; }
+$whereTermosSql = count($whereTermos) ? ('WHERE ' . implode(' AND ', $whereTermos)) : '';
+
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM termos t JOIN doacoes d ON d.id = t.doacao_id $whereTermosSql");
+$stmt->execute($paramsTermos);
+$totalTermos = (int)$stmt->fetchColumn();
+
+$pag = paginar(25);
+$stmt = $pdo->prepare(
     "SELECT t.id, t.numero, t.emitido_em, i.nome as instituicao_nome,
             EXISTS(SELECT 1 FROM evidencias ev WHERE ev.doacao_id = t.doacao_id) AS tem_evidencia
      FROM termos t JOIN doacoes d ON d.id = t.doacao_id JOIN instituicoes i ON i.id = d.instituicao_id
-     ORDER BY t.id DESC LIMIT 10"
-)->fetchAll();
+     $whereTermosSql
+     ORDER BY t.id DESC LIMIT {$pag['por_pagina']} OFFSET {$pag['offset']}"
+);
+$stmt->execute($paramsTermos);
+$termosTodos = $stmt->fetchAll();
+
+$instituicoesBusca = $pdo->query('SELECT id, nome FROM instituicoes ORDER BY nome')->fetchAll();
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
@@ -177,7 +201,29 @@ require __DIR__ . '/includes/layout_top.php';
 <?php } ?>
 
 <div class="card no-print">
-  <div class="p-3 pb-2 fw-semibold" style="font-size:.9rem">Termos emitidos recentemente</div>
+  <div class="p-3 pb-2 fw-semibold" style="font-size:.9rem">Todos os termos</div>
+  <form method="get" class="row g-2 px-3 pb-3">
+    <div class="col-auto">
+      <input type="text" name="numero" class="form-control form-control-sm" placeholder="Buscar por número" value="<?php echo e($numeroBusca); ?>">
+    </div>
+    <div class="col-auto">
+      <select name="instituicao_id" class="form-select form-select-sm">
+        <option value="">Todas as instituições</option>
+        <?php foreach ($instituicoesBusca as $inst) { ?>
+          <option value="<?php echo $inst['id']; ?>" <?php echo $instituicaoIdBusca == $inst['id'] ? 'selected' : ''; ?>><?php echo e($inst['nome']); ?></option>
+        <?php } ?>
+      </select>
+    </div>
+    <div class="col-auto">
+      <input type="date" name="data_inicio" class="form-control form-control-sm" value="<?php echo e($dataInicioBusca); ?>" placeholder="De">
+    </div>
+    <div class="col-auto">
+      <input type="date" name="data_fim" class="form-control form-control-sm" value="<?php echo e($dataFimBusca); ?>" placeholder="Até">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-sigis btn-sm">Filtrar</button>
+    </div>
+  </form>
   <div class="table-responsive">
     <table class="table table-sigis mb-0">
       <thead><tr><th class="ps-3">Número</th><th>Instituição</th><th>Emitido em</th><th>Evidência</th><th class="pe-3"></th></tr></thead>
@@ -198,10 +244,16 @@ require __DIR__ . '/includes/layout_top.php';
           </tr>
         <?php } ?>
         <?php if (!count($termosTodos)) { ?>
-          <tr><td colspan="5" class="text-center text-muted py-3">Nenhum termo emitido ainda.</td></tr>
+          <tr><td colspan="5" class="text-center text-muted py-3">Nenhum termo encontrado.</td></tr>
         <?php } ?>
       </tbody>
     </table>
   </div>
+  <?php if ($totalTermos > $pag['por_pagina']) { ?>
+    <div class="d-flex justify-content-between align-items-center p-3 pt-2">
+      <div class="small text-muted"><?php echo fmt_num($totalTermos); ?> termo(s) encontrado(s)</div>
+      <?php echo paginacao_html($pag['pagina'], $totalTermos, $pag['por_pagina']); ?>
+    </div>
+  <?php } ?>
 </div>
 <?php require __DIR__ . '/includes/layout_bottom.php'; ?>

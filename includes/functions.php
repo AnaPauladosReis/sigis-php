@@ -191,6 +191,29 @@ function active_screen() {
     return $file;
 }
 
+/** Le o parametro "pagina" da query string e devolve os limites para paginar uma listagem (RF024). */
+function paginar($porPagina = 25) {
+    $pagina = isset($_GET['pagina']) ? max(1, (int)$_GET['pagina']) : 1;
+    return array('pagina' => $pagina, 'offset' => ($pagina - 1) * $porPagina, 'por_pagina' => $porPagina);
+}
+
+/** Monta a navegacao de paginas (Bootstrap), preservando os demais filtros da query string. */
+function paginacao_html($paginaAtual, $totalRegistros, $porPagina) {
+    $totalPaginas = max(1, (int)ceil($totalRegistros / $porPagina));
+    if ($totalPaginas <= 1) {
+        return '';
+    }
+    $html = '<nav><ul class="pagination pagination-sm mb-0">';
+    for ($p = 1; $p <= $totalPaginas; $p++) {
+        $params = $_GET;
+        $params['pagina'] = $p;
+        $ativo = $p === $paginaAtual ? ' active' : '';
+        $html .= '<li class="page-item' . $ativo . '"><a class="page-link" href="?' . e(http_build_query($params)) . '">' . $p . '</a></li>';
+    }
+    $html .= '</ul></nav>';
+    return $html;
+}
+
 /**
  * Registra uma linha de auditoria (RF020, RN030, RN034, RNF008). $antes e
  * $depois sao arrays associativos com o estado relevante do registro (ou
