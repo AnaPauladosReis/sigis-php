@@ -190,3 +190,23 @@ function active_screen() {
     $file = basename($_SERVER['PHP_SELF'], '.php');
     return $file;
 }
+
+/**
+ * Registra uma linha de auditoria (RF020, RN030, RN034, RNF008). $antes e
+ * $depois sao arrays associativos com o estado relevante do registro (ou
+ * null quando nao se aplica, ex.: criacao nao tem "antes"); nunca passar
+ * senha/hash neles.
+ */
+function auditar(PDO $pdo, $acao, $entidade, $entidadeId, $antes = null, $depois = null) {
+    $usuarioId = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+    $stmt = $pdo->prepare('INSERT INTO auditoria (usuario_id, acao, entidade, entidade_id, antes, depois, ip) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    $stmt->execute(array(
+        $usuarioId,
+        $acao,
+        $entidade,
+        $entidadeId,
+        $antes !== null ? json_encode($antes, JSON_UNESCAPED_UNICODE) : null,
+        $depois !== null ? json_encode($depois, JSON_UNESCAPED_UNICODE) : null,
+        isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null,
+    ));
+}

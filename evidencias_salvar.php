@@ -87,6 +87,10 @@ if (!move_uploaded_file($_FILES['arquivo']['tmp_name'], $destino)) {
 
 $stmt = $pdo->prepare('INSERT INTO evidencias (instituicao_id, doacao_id, arquivo, descricao, tipo, data_evidencia, enviado_por) VALUES (?, ?, ?, ?, ?, ?, ?)');
 $stmt->execute(array($instituicaoId, $doacaoId, $nomeArquivo, $descricao !== '' ? $descricao : null, $tipoEvidencia, $data, $_SESSION['user_id']));
+auditar($pdo, 'criar', 'evidencias', (int)$pdo->lastInsertId(), null, array(
+    'instituicao_id' => $instituicaoId, 'doacao_id' => $doacaoId, 'arquivo' => $nomeArquivo,
+    'tipo' => $tipoEvidencia, 'data_evidencia' => $data,
+));
 
 flash_set('Evidência enviada com sucesso.');
 redirect($voltarPara);

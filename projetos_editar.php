@@ -26,8 +26,15 @@ if ($grupoId !== null && !existe_id($pdo, 'grupos_impacto', $grupoId)) {
     redirect('projetos.php');
 }
 
+$stmt = $pdo->prepare('SELECT nome, descricao, grupo_id, status FROM projetos WHERE id = ?');
+$stmt->execute(array($id));
+$antes = $stmt->fetch();
+
 $stmt = $pdo->prepare('UPDATE projetos SET nome = ?, descricao = ?, grupo_id = ?, status = ? WHERE id = ?');
 $stmt->execute(array($nome, $descricao !== '' ? $descricao : 'Sem descrição.', $grupoId, $status, $id));
+auditar($pdo, 'atualizar', 'projetos', $id, $antes ?: null, array(
+    'nome' => $nome, 'descricao' => $descricao, 'grupo_id' => $grupoId, 'status' => $status,
+));
 
 flash_set('Projeto "' . $nome . '" atualizado com sucesso.');
 redirect('projetos.php');

@@ -52,6 +52,11 @@ try {
 
     estoque_movimentar($pdo, $itemId, -$qtdConsumida, 'producao_consumo', 'producao', $producaoId);
     estoque_movimentar($pdo, $itemGeradoId, $qtdGerada, 'producao_gerado', 'producao', $producaoId);
+    auditar($pdo, 'criar', 'producoes', $producaoId, null, array(
+        'data_producao' => $data, 'projeto_id' => $projetoId, 'item_consumido_id' => $itemId,
+        'qtd_consumida' => $qtdConsumida, 'item_gerado_id' => $itemGeradoId,
+        'quantidade_gerada' => $qtdGerada, 'residuo_kg' => $residuo,
+    ));
 
     $pdo->commit();
     flash_set('Produção registrada e estoque atualizado.');

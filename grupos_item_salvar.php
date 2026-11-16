@@ -40,5 +40,10 @@ $stmt = $pdo->prepare('INSERT INTO estoque (item_id, saldo, minimo) VALUES (?, 0
 $stmt->execute(array($itemId));
 $pdo->commit();
 
+auditar($pdo, 'criar', 'itens', $itemId, null, array(
+    'nome' => $nome, 'unidade' => $unidade, 'peso_unitario' => $peso,
+    'multiplicador' => $mult, 'grupo_id' => $grupoId, 'projeto_id' => $projetoId,
+));
+
 flash_set('Item "' . $nome . '" cadastrado com sucesso.');
 redirect('grupos.php');

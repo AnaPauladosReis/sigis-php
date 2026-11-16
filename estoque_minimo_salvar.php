@@ -16,8 +16,13 @@ if ($minimo < 0) {
     redirect('estoque.php');
 }
 
+$stmt = $pdo->prepare('SELECT minimo FROM estoque WHERE item_id = ?');
+$stmt->execute(array($itemId));
+$minimoAnterior = $stmt->fetchColumn();
+
 $stmt = $pdo->prepare('UPDATE estoque SET minimo = ? WHERE item_id = ?');
 $stmt->execute(array($minimo, $itemId));
+auditar($pdo, 'atualizar', 'estoque', $itemId, array('minimo' => $minimoAnterior), array('minimo' => $minimo));
 
 flash_set('Estoque mínimo atualizado.');
 redirect('estoque.php');

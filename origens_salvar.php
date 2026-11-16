@@ -22,6 +22,7 @@ if (!in_array($categoria, $categoriasValidas, true)) {
 
 $stmt = $pdo->prepare('INSERT INTO origens (nome, categoria) VALUES (?, ?)');
 $stmt->execute(array($nome, $categoria));
+auditar($pdo, 'criar', 'origens', (int)$pdo->lastInsertId(), null, array('nome' => $nome, 'categoria' => $categoria));
 
 flash_set('Origem "' . $nome . '" cadastrada com sucesso.');
 redirect('origens.php');

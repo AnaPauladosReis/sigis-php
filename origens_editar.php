@@ -22,8 +22,13 @@ if (!in_array($categoria, $categoriasValidas, true)) {
     redirect('origens.php');
 }
 
+$stmt = $pdo->prepare('SELECT nome, categoria, ativo FROM origens WHERE id = ?');
+$stmt->execute(array($id));
+$antes = $stmt->fetch();
+
 $stmt = $pdo->prepare('UPDATE origens SET nome = ?, categoria = ?, ativo = ? WHERE id = ?');
 $stmt->execute(array($nome, $categoria, $ativo, $id));
+auditar($pdo, 'atualizar', 'origens', $id, $antes ?: null, array('nome' => $nome, 'categoria' => $categoria, 'ativo' => $ativo));
 
 flash_set('Origem "' . $nome . '" atualizada com sucesso.');
 redirect('origens.php');

@@ -19,7 +19,7 @@ if ($nome === '' || $email === '' || !in_array($perfil, $perfisValidos, true)) {
     redirect('usuarios.php');
 }
 
-$stmt = $pdo->prepare('SELECT perfil, ativo FROM usuarios WHERE id = ?');
+$stmt = $pdo->prepare('SELECT nome, email, perfil, ativo FROM usuarios WHERE id = ?');
 $stmt->execute(array($id));
 $atual = $stmt->fetch();
 
@@ -35,6 +35,7 @@ if ($atual && $atual['perfil'] === 'Administrador' && $perfil !== 'Administrador
 try {
     $stmt = $pdo->prepare('UPDATE usuarios SET nome = ?, email = ?, perfil = ? WHERE id = ?');
     $stmt->execute(array($nome, $email, $perfil, $id));
+    auditar($pdo, 'atualizar', 'usuarios', $id, $atual ? array('nome' => $atual['nome'], 'email' => $atual['email'], 'perfil' => $atual['perfil']) : null, array('nome' => $nome, 'email' => $email, 'perfil' => $perfil));
     if ($id === (int)$_SESSION['user_id']) {
         $_SESSION['user_nome'] = $nome;
         $_SESSION['user_perfil'] = $perfil;

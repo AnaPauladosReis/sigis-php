@@ -357,3 +357,23 @@ CREATE TABLE evidencias (
 
 -- Evidencias de exemplo ficam em database/seed_dados_teste.sql (os arquivos
 -- fictícios evidencia-014x.jpg nunca existiram em uploads/evidencias/).
+
+-- ---------------------------------------------------------
+-- Auditoria (RF020, RN030, RN034, RNF008)
+-- ---------------------------------------------------------
+CREATE TABLE auditoria (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NULL,
+  acao VARCHAR(20) NOT NULL,
+  entidade VARCHAR(40) NOT NULL,
+  entidade_id INT NULL,
+  antes JSON NULL,
+  depois JSON NULL,
+  ip VARCHAR(45) NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+  INDEX idx_auditoria_usuario (usuario_id),
+  INDEX idx_auditoria_entidade (entidade),
+  INDEX idx_auditoria_acao (acao),
+  INDEX idx_auditoria_criado_em (criado_em)
+) ENGINE=InnoDB;

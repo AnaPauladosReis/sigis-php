@@ -110,6 +110,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute(array($doacaoId, $numero, $dataDoacao));
                     $termoId = (int)$pdo->lastInsertId();
 
+                    auditar($pdo, 'criar', 'doacoes', $doacaoId, null, array(
+                        'instituicao_id' => $wizard['instituicao_id'], 'projeto_id' => $projetoId,
+                        'data_doacao' => $dataDoacao, 'vidas_impactadas' => $vidasTotal,
+                        'itens' => $wizard['selecoes'],
+                    ));
+                    auditar($pdo, 'criar', 'termos', $termoId, null, array('doacao_id' => $doacaoId, 'numero' => $numero, 'emitido_em' => $dataDoacao));
+
                     $pdo->commit();
                 } catch (RuntimeException $ex) {
                     $pdo->rollBack();

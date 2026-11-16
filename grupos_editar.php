@@ -29,8 +29,13 @@ if ($ativo === 0) {
     }
 }
 
+$stmt = $pdo->prepare('SELECT nome, cor, ativo FROM grupos_impacto WHERE id = ?');
+$stmt->execute(array($id));
+$antes = $stmt->fetch();
+
 $stmt = $pdo->prepare('UPDATE grupos_impacto SET nome = ?, cor = ?, ativo = ? WHERE id = ?');
 $stmt->execute(array($nome, $cor, $ativo, $id));
+auditar($pdo, 'atualizar', 'grupos_impacto', $id, $antes ?: null, array('nome' => $nome, 'cor' => $cor, 'ativo' => $ativo));
 
 flash_set('Grupo "' . $nome . '" atualizado com sucesso.');
 redirect('grupos.php');

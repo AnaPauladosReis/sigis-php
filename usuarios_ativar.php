@@ -31,6 +31,7 @@ if ($ativo === 0 && $usuario['perfil'] === 'Administrador') {
 
 $stmt = $pdo->prepare('UPDATE usuarios SET ativo = ? WHERE id = ?');
 $stmt->execute(array($ativo, $id));
+auditar($pdo, 'atualizar', 'usuarios', $id, array('ativo' => (int)$usuario['ativo']), array('ativo' => $ativo));
 
 flash_set($ativo ? 'Usuário ativado.' : 'Usuário desativado.');
 redirect('usuarios.php');

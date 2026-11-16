@@ -24,6 +24,7 @@ $hash = password_hash($senhaTemporaria, PASSWORD_DEFAULT);
 try {
     $stmt = $pdo->prepare('INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo, trocar_senha) VALUES (?, ?, ?, ?, 1, 1)');
     $stmt->execute(array($nome, $email, $hash, $perfil));
+    auditar($pdo, 'criar', 'usuarios', (int)$pdo->lastInsertId(), null, array('nome' => $nome, 'email' => $email, 'perfil' => $perfil));
     flash_set('Usuário "' . $nome . '" criado. Senha temporária: ' . $senhaTemporaria . ' (repasse com segurança; será exigida a troca no primeiro acesso).');
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {

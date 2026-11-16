@@ -23,6 +23,7 @@ $screenTitles = array(
     'movimentacoes' => 'Histórico de Movimentações',
     'usuarios' => 'Usuários',
     'perfil' => 'Meu Perfil',
+    'auditoria' => 'Auditoria',
 );
 if (empty($pageTitle)) {
     $pageTitle = isset($screenTitles[$active]) ? $screenTitles[$active] : 'SIGIS';
@@ -53,6 +54,7 @@ $navConfig = array(
 if (($u['perfil'] ?? null) === 'Administrador') {
     $navConfig[] = array('label' => 'Administração', 'items' => array(
         array('id' => 'usuarios', 'label' => 'Usuários'),
+        array('id' => 'auditoria', 'label' => 'Auditoria'),
     ));
 }
 

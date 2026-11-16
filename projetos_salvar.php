@@ -22,6 +22,9 @@ if ($grupoId !== null && !existe_id($pdo, 'grupos_impacto', $grupoId)) {
 
 $stmt = $pdo->prepare('INSERT INTO projetos (nome, descricao, grupo_id, status) VALUES (?, ?, ?, ?)');
 $stmt->execute(array($nome, $descricao !== '' ? $descricao : 'Sem descrição.', $grupoId, 'Ativo'));
+auditar($pdo, 'criar', 'projetos', (int)$pdo->lastInsertId(), null, array(
+    'nome' => $nome, 'descricao' => $descricao, 'grupo_id' => $grupoId, 'status' => 'Ativo',
+));
 
 flash_set('Projeto "' . $nome . '" cadastrado com sucesso.');
 redirect('projetos.php');

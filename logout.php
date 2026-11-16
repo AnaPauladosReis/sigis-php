@@ -6,6 +6,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 csrf_check();
 
+if (!empty($_SESSION['user_id'])) {
+    auditar($pdo, 'logout', 'usuarios', (int)$_SESSION['user_id']);
+}
+
 $_SESSION = array();
 session_destroy();
 redirect('login.php');

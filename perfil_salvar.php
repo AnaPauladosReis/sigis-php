@@ -17,8 +17,13 @@ if ($acao === 'dados') {
         redirect('perfil.php');
     }
 
+    $stmt = $pdo->prepare('SELECT nome FROM usuarios WHERE id = ?');
+    $stmt->execute(array($userId));
+    $nomeAnterior = $stmt->fetchColumn();
+
     $stmt = $pdo->prepare('UPDATE usuarios SET nome = ? WHERE id = ?');
     $stmt->execute(array($nome, $userId));
+    auditar($pdo, 'atualizar', 'usuarios', $userId, array('nome' => $nomeAnterior), array('nome' => $nome));
     $_SESSION['user_nome'] = $nome;
 
     flash_set('Nome atualizado com sucesso.');
@@ -47,6 +52,7 @@ if ($acao === 'dados') {
     $hash = password_hash($novaSenha, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 0 WHERE id = ?');
     $stmt->execute(array($hash, $userId));
+    auditar($pdo, 'alterar_senha', 'usuarios', $userId);
     $_SESSION['user_trocar_senha'] = false;
 
     flash_set('Senha alterada com sucesso.');

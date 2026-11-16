@@ -26,9 +26,17 @@ if (!validar_cnpj($cnpj)) {
     redirect('instituicoes.php');
 }
 
+$stmt = $pdo->prepare('SELECT nome, razao_social, cnpj, bairro, responsavel, tipo, acolhimento, ativo FROM instituicoes WHERE id = ?');
+$stmt->execute(array($id));
+$antes = $stmt->fetch();
+
 try {
     $stmt = $pdo->prepare('UPDATE instituicoes SET nome = ?, razao_social = ?, cnpj = ?, bairro = ?, responsavel = ?, tipo = ?, acolhimento = ?, ativo = ? WHERE id = ?');
     $stmt->execute(array($nome, $razao_social, $cnpj, $bairro, $responsavel, $tipo, $acolhimento, $ativo, $id));
+    auditar($pdo, 'atualizar', 'instituicoes', $id, $antes ?: null, array(
+        'nome' => $nome, 'razao_social' => $razao_social, 'cnpj' => $cnpj, 'bairro' => $bairro,
+        'responsavel' => $responsavel, 'tipo' => $tipo, 'acolhimento' => $acolhimento, 'ativo' => $ativo,
+    ));
     flash_set('Instituição "' . $nome . '" atualizada com sucesso.');
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {

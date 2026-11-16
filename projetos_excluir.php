@@ -9,9 +9,14 @@ csrf_check();
 
 $id = (int)$_POST['id'];
 
+$stmt = $pdo->prepare('SELECT nome, descricao, grupo_id, status FROM projetos WHERE id = ?');
+$stmt->execute(array($id));
+$antes = $stmt->fetch();
+
 try {
     $stmt = $pdo->prepare('DELETE FROM projetos WHERE id = ?');
     $stmt->execute(array($id));
+    auditar($pdo, 'excluir', 'projetos', $id, $antes ?: null, null);
     flash_set('Projeto excluído com sucesso.');
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {

@@ -27,6 +27,10 @@ if (!validar_cnpj($cnpj)) {
 try {
     $stmt = $pdo->prepare('INSERT INTO instituicoes (nome, razao_social, cnpj, bairro, responsavel, tipo, acolhimento) VALUES (?, ?, ?, ?, ?, ?, ?)');
     $stmt->execute(array($nome, $razao_social, $cnpj, $bairro, $responsavel, $tipo, $acolhimento));
+    auditar($pdo, 'criar', 'instituicoes', (int)$pdo->lastInsertId(), null, array(
+        'nome' => $nome, 'razao_social' => $razao_social, 'cnpj' => $cnpj,
+        'bairro' => $bairro, 'responsavel' => $responsavel, 'tipo' => $tipo, 'acolhimento' => $acolhimento,
+    ));
     flash_set('Instituição "' . $nome . '" cadastrada com sucesso.');
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {

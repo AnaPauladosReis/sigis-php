@@ -34,9 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_nome'] = $user['nome'];
             $_SESSION['user_perfil'] = $user['perfil'];
             $_SESSION['user_trocar_senha'] = (bool)$user['trocar_senha'];
+            auditar($pdo, 'login', 'usuarios', $user['id']);
             redirect('dashboard.php');
         } else {
             $pdo->prepare('INSERT INTO login_tentativas (email, ip) VALUES (?, ?)')->execute(array($email, $ip));
+            auditar($pdo, 'login_falha', 'usuarios', $user ? $user['id'] : null, null, array('email' => $email));
             $erro = 'Usuário ou senha inválidos.';
         }
     }

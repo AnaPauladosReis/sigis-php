@@ -24,6 +24,7 @@ $hash = password_hash($senhaTemporaria, PASSWORD_DEFAULT);
 
 $stmt = $pdo->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 1 WHERE id = ?');
 $stmt->execute(array($hash, $id));
+auditar($pdo, 'redefinir_senha', 'usuarios', $id);
 
 flash_set('Nova senha temporária para "' . $usuario['nome'] . '": ' . $senhaTemporaria . ' (repasse com segurança; será exigida a troca no próximo acesso).');
 redirect('usuarios.php');

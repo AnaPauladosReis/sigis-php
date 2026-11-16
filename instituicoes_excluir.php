@@ -9,9 +9,14 @@ csrf_check();
 
 $id = (int)$_POST['id'];
 
+$stmt = $pdo->prepare('SELECT nome, razao_social, cnpj FROM instituicoes WHERE id = ?');
+$stmt->execute(array($id));
+$antes = $stmt->fetch();
+
 try {
     $stmt = $pdo->prepare('DELETE FROM instituicoes WHERE id = ?');
     $stmt->execute(array($id));
+    auditar($pdo, 'excluir', 'instituicoes', $id, $antes ?: null, null);
     flash_set('Instituição excluída com sucesso.');
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {

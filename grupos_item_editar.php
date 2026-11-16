@@ -33,8 +33,16 @@ if (!validar_numero_positivo($mult)) {
     redirect('grupos.php');
 }
 
+$stmt = $pdo->prepare('SELECT nome, unidade, peso_unitario, multiplicador, grupo_id, projeto_id, ativo FROM itens WHERE id = ?');
+$stmt->execute(array($id));
+$antes = $stmt->fetch();
+
 $stmt = $pdo->prepare('UPDATE itens SET nome = ?, unidade = ?, peso_unitario = ?, multiplicador = ?, grupo_id = ?, projeto_id = ?, ativo = ? WHERE id = ?');
 $stmt->execute(array($nome, $unidade, $peso, $mult, $grupoId, $projetoId, $ativo, $id));
+auditar($pdo, 'atualizar', 'itens', $id, $antes ?: null, array(
+    'nome' => $nome, 'unidade' => $unidade, 'peso_unitario' => $peso,
+    'multiplicador' => $mult, 'grupo_id' => $grupoId, 'projeto_id' => $projetoId, 'ativo' => $ativo,
+));
 
 flash_set('Item "' . $nome . '" atualizado com sucesso.');
 redirect('grupos.php');

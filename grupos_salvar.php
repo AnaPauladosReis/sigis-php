@@ -20,6 +20,7 @@ if (!preg_match('/^#[0-9a-fA-F]{6}$/', $cor)) {
 
 $stmt = $pdo->prepare('INSERT INTO grupos_impacto (nome, cor) VALUES (?, ?)');
 $stmt->execute(array($nome, $cor));
+auditar($pdo, 'criar', 'grupos_impacto', (int)$pdo->lastInsertId(), null, array('nome' => $nome, 'cor' => $cor));
 
 flash_set('Grupo "' . $nome . '" cadastrado com sucesso.');
 redirect('grupos.php');

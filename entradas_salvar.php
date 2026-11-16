@@ -46,6 +46,10 @@ try {
 
     $entradaId = (int)$pdo->lastInsertId();
     estoque_movimentar($pdo, $itemId, $quantidade, 'entrada', 'entrada', $entradaId);
+    auditar($pdo, 'criar', 'entradas', $entradaId, null, array(
+        'data_entrada' => $data, 'origem_id' => $origemId, 'projeto_id' => $projetoId,
+        'item_id' => $itemId, 'quantidade' => $quantidade, 'peso' => $peso,
+    ));
 
     $pdo->commit();
     flash_set('Entrada registrada e estoque atualizado.');
