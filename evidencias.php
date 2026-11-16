@@ -2,8 +2,6 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
 
-$porPagina = 12;
-$pagina = isset($_GET['pagina']) ? max(1, (int)$_GET['pagina']) : 1;
 $instituicaoId = isset($_GET['instituicao_id']) && $_GET['instituicao_id'] !== '' ? (int)$_GET['instituicao_id'] : null;
 $dataInicio = isset($_GET['data_inicio']) && $_GET['data_inicio'] !== '' ? $_GET['data_inicio'] : null;
 $dataFim = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['data_fim'] : null;
@@ -18,11 +16,9 @@ $whereSql = count($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
 $stmt = $pdo->prepare("SELECT COUNT(*) FROM evidencias ev $whereSql");
 $stmt->execute($params);
 $totalEvidencias = (int)$stmt->fetchColumn();
-$totalPaginas = max(1, (int)ceil($totalEvidencias / $porPagina));
-$pagina = min($pagina, $totalPaginas);
-$offset = ($pagina - 1) * $porPagina;
 
-$sql = "SELECT ev.*, i.nome as instituicao_nome FROM evidencias ev LEFT JOIN instituicoes i ON i.id = ev.instituicao_id $whereSql ORDER BY ev.data_evidencia DESC, ev.id DESC LIMIT $porPagina OFFSET $offset";
+$pag = paginar(12);
+$sql = "SELECT ev.*, i.nome as instituicao_nome FROM evidencias ev LEFT JOIN instituicoes i ON i.id = ev.instituicao_id $whereSql ORDER BY ev.data_evidencia DESC, ev.id DESC LIMIT {$pag['por_pagina']} OFFSET {$pag['offset']}";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $evidencias = $stmt->fetchAll();
@@ -43,16 +39,6 @@ $relatorios = array(
     array('nome' => 'Movimentações de Estoque', 'tipo' => 'movimentacoes', 'periodo' => true),
     array('nome' => 'Resíduos Reaproveitados por Projeto', 'tipo' => 'residuos_projeto', 'periodo' => true),
 );
-
-function evidencias_query_string($overrides) {
-    $atual = array(
-        'instituicao_id' => $_GET['instituicao_id'] ?? '',
-        'data_inicio' => $_GET['data_inicio'] ?? '',
-        'data_fim' => $_GET['data_fim'] ?? '',
-        'pagina' => $_GET['pagina'] ?? '1',
-    );
-    return http_build_query(array_merge($atual, $overrides));
-}
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
@@ -113,16 +99,11 @@ require __DIR__ . '/includes/layout_top.php';
   <?php } ?>
 </div>
 
-<?php if ($totalPaginas > 1) { ?>
-  <nav class="mb-4">
-    <ul class="pagination pagination-sm">
-      <?php for ($p = 1; $p <= $totalPaginas; $p++) { ?>
-        <li class="page-item <?php echo $p === $pagina ? 'active' : ''; ?>">
-          <a class="page-link" href="?<?php echo e(evidencias_query_string(array('pagina' => $p))); ?>"><?php echo $p; ?></a>
-        </li>
-      <?php } ?>
-    </ul>
-  </nav>
+<?php if ($totalEvidencias > $pag['por_pagina']) { ?>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="small text-muted"><?php echo fmt_num($totalEvidencias); ?> evidência(s) encontrada(s)</div>
+    <?php echo paginacao_html($pag['pagina'], $totalEvidencias, $pag['por_pagina']); ?>
+  </div>
 <?php } ?>
 
 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">

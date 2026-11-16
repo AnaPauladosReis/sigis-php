@@ -5,6 +5,7 @@ require_login();
 $itemId = isset($_GET['item_id']) && $_GET['item_id'] !== '' ? (int)$_GET['item_id'] : null;
 $tipo = isset($_GET['tipo']) && $_GET['tipo'] !== '' ? $_GET['tipo'] : null;
 $usuarioId = isset($_GET['usuario_id']) && $_GET['usuario_id'] !== '' ? (int)$_GET['usuario_id'] : null;
+$grupoId = isset($_GET['grupo_id']) && $_GET['grupo_id'] !== '' ? (int)$_GET['grupo_id'] : null;
 $dataInicio = isset($_GET['data_inicio']) && $_GET['data_inicio'] !== '' ? $_GET['data_inicio'] : null;
 $dataFim = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['data_fim'] : null;
 
@@ -22,23 +23,30 @@ $params = array();
 if ($itemId) { $where[] = 'm.item_id = ?'; $params[] = $itemId; }
 if ($tipo && isset($tipos[$tipo])) { $where[] = 'm.tipo = ?'; $params[] = $tipo; }
 if ($usuarioId) { $where[] = 'm.usuario_id = ?'; $params[] = $usuarioId; }
+if ($grupoId) { $where[] = 'i.grupo_id = ?'; $params[] = $grupoId; }
 if ($dataInicio) { $where[] = 'DATE(m.criado_em) >= ?'; $params[] = $dataInicio; }
 if ($dataFim) { $where[] = 'DATE(m.criado_em) <= ?'; $params[] = $dataFim; }
 $whereSql = count($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
 
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM movimentacoes m JOIN itens i ON i.id = m.item_id $whereSql");
+$stmt->execute($params);
+$totalMovimentacoes = (int)$stmt->fetchColumn();
+
+$pag = paginar(25);
 $sql = "SELECT m.*, i.nome AS item_nome, i.unidade, u.nome AS usuario_nome
         FROM movimentacoes m
         JOIN itens i ON i.id = m.item_id
         LEFT JOIN usuarios u ON u.id = m.usuario_id
         $whereSql
         ORDER BY m.criado_em DESC, m.id DESC
-        LIMIT 200";
+        LIMIT {$pag['por_pagina']} OFFSET {$pag['offset']}";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $movimentacoes = $stmt->fetchAll();
 
 $itens = $pdo->query('SELECT id, nome FROM itens ORDER BY nome')->fetchAll();
 $usuarios = $pdo->query('SELECT id, nome FROM usuarios ORDER BY nome')->fetchAll();
+$grupos = $pdo->query('SELECT id, nome FROM grupos_impacto ORDER BY nome')->fetchAll();
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
@@ -72,6 +80,14 @@ require __DIR__ . '/includes/layout_top.php';
       <option value="">Todos os usuários</option>
       <?php foreach ($usuarios as $us) { ?>
         <option value="<?php echo $us['id']; ?>" <?php echo $usuarioId == $us['id'] ? 'selected' : ''; ?>><?php echo e($us['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="grupo_id" class="form-select form-select-sm">
+      <option value="">Todos os grupos</option>
+      <?php foreach ($grupos as $g) { ?>
+        <option value="<?php echo $g['id']; ?>" <?php echo $grupoId == $g['id'] ? 'selected' : ''; ?>><?php echo e($g['nome']); ?></option>
       <?php } ?>
     </select>
   </div>
@@ -110,5 +126,11 @@ require __DIR__ . '/includes/layout_top.php';
       </tbody>
     </table>
   </div>
+  <?php if ($totalMovimentacoes > $pag['por_pagina']) { ?>
+    <div class="d-flex justify-content-between align-items-center p-3 pt-2">
+      <div class="small text-muted"><?php echo fmt_num($totalMovimentacoes); ?> movimentação(ões) encontrada(s)</div>
+      <?php echo paginacao_html($pag['pagina'], $totalMovimentacoes, $pag['por_pagina']); ?>
+    </div>
+  <?php } ?>
 </div>
 <?php require __DIR__ . '/includes/layout_bottom.php'; ?>

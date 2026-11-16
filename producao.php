@@ -2,17 +2,42 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
 
+$dataInicio = isset($_GET['data_inicio']) && $_GET['data_inicio'] !== '' ? $_GET['data_inicio'] : null;
+$dataFim = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['data_fim'] : null;
+$projetoIdFiltro = isset($_GET['projeto_id']) && $_GET['projeto_id'] !== '' ? (int)$_GET['projeto_id'] : null;
+$grupoIdFiltro = isset($_GET['grupo_id']) && $_GET['grupo_id'] !== '' ? (int)$_GET['grupo_id'] : null;
+$itemIdFiltro = isset($_GET['item_id']) && $_GET['item_id'] !== '' ? (int)$_GET['item_id'] : null;
+
+$where = array();
+$params = array();
+if ($dataInicio) { $where[] = 'pr.data_producao >= ?'; $params[] = $dataInicio; }
+if ($dataFim) { $where[] = 'pr.data_producao <= ?'; $params[] = $dataFim; }
+if ($projetoIdFiltro) { $where[] = 'pr.projeto_id = ?'; $params[] = $projetoIdFiltro; }
+if ($grupoIdFiltro) { $where[] = 'i.grupo_id = ?'; $params[] = $grupoIdFiltro; }
+if ($itemIdFiltro) { $where[] = 'pr.item_consumido_id = ?'; $params[] = $itemIdFiltro; }
+$whereSql = count($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM producoes pr LEFT JOIN itens i ON i.id = pr.item_consumido_id $whereSql");
+$stmt->execute($params);
+$totalProducoes = (int)$stmt->fetchColumn();
+
+$pag = paginar(25);
 $sql = "SELECT pr.*, p.nome as projeto_nome, i.nome as item_nome, i.unidade as item_unidade, ig.nome as item_gerado_nome
         FROM producoes pr
         LEFT JOIN projetos p ON p.id = pr.projeto_id
         LEFT JOIN itens i ON i.id = pr.item_consumido_id
         LEFT JOIN itens ig ON ig.id = pr.item_gerado_id
-        ORDER BY pr.data_producao DESC, pr.id DESC";
-$producoes = $pdo->query($sql)->fetchAll();
+        $whereSql
+        ORDER BY pr.data_producao DESC, pr.id DESC
+        LIMIT {$pag['por_pagina']} OFFSET {$pag['offset']}";
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$producoes = $stmt->fetchAll();
 
 $projetos = $pdo->query("SELECT * FROM projetos WHERE status = 'Ativo' ORDER BY nome")->fetchAll();
 $itens = $pdo->query("SELECT es.item_id, i.nome, i.unidade, es.saldo FROM estoque es JOIN itens i ON i.id = es.item_id WHERE i.ativo = 1 ORDER BY i.nome")->fetchAll();
 $itensTodos = $pdo->query('SELECT * FROM itens WHERE ativo = 1 ORDER BY nome')->fetchAll();
+$grupos = $pdo->query('SELECT * FROM grupos_impacto WHERE ativo = 1 ORDER BY nome')->fetchAll();
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
@@ -23,6 +48,42 @@ require __DIR__ . '/includes/layout_top.php';
   </div>
   <button class="btn btn-sigis" data-bs-toggle="modal" data-bs-target="#modalProducao">+ Registrar Produção</button>
 </div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <input type="date" name="data_inicio" class="form-control form-control-sm" value="<?php echo e($dataInicio); ?>" placeholder="De">
+  </div>
+  <div class="col-auto">
+    <input type="date" name="data_fim" class="form-control form-control-sm" value="<?php echo e($dataFim); ?>" placeholder="Até">
+  </div>
+  <div class="col-auto">
+    <select name="projeto_id" class="form-select form-select-sm">
+      <option value="">Todos os projetos</option>
+      <?php foreach ($projetos as $p) { ?>
+        <option value="<?php echo $p['id']; ?>" <?php echo $projetoIdFiltro == $p['id'] ? 'selected' : ''; ?>><?php echo e($p['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="grupo_id" class="form-select form-select-sm">
+      <option value="">Todos os grupos</option>
+      <?php foreach ($grupos as $g) { ?>
+        <option value="<?php echo $g['id']; ?>" <?php echo $grupoIdFiltro == $g['id'] ? 'selected' : ''; ?>><?php echo e($g['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="item_id" class="form-select form-select-sm">
+      <option value="">Material consumido (todos)</option>
+      <?php foreach ($itensTodos as $it) { ?>
+        <option value="<?php echo $it['id']; ?>" <?php echo $itemIdFiltro == $it['id'] ? 'selected' : ''; ?>><?php echo e($it['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-sigis btn-sm">Filtrar</button>
+  </div>
+</form>
 
 <div class="card">
   <div class="table-responsive">
@@ -40,11 +101,17 @@ require __DIR__ . '/includes/layout_top.php';
           </tr>
         <?php } ?>
         <?php if (!count($producoes)) { ?>
-          <tr><td colspan="6" class="text-center text-muted py-4">Nenhuma produção registrada ainda.</td></tr>
+          <tr><td colspan="6" class="text-center text-muted py-4">Nenhuma produção encontrada.</td></tr>
         <?php } ?>
       </tbody>
     </table>
   </div>
+  <?php if ($totalProducoes > $pag['por_pagina']) { ?>
+    <div class="d-flex justify-content-between align-items-center p-3 pt-2">
+      <div class="small text-muted"><?php echo fmt_num($totalProducoes); ?> produção(ões) encontrada(s)</div>
+      <?php echo paginacao_html($pag['pagina'], $totalProducoes, $pag['por_pagina']); ?>
+    </div>
+  <?php } ?>
 </div>
 
 <div class="modal fade" id="modalProducao" tabindex="-1">

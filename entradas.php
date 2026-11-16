@@ -2,17 +2,42 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
 
+$dataInicio = isset($_GET['data_inicio']) && $_GET['data_inicio'] !== '' ? $_GET['data_inicio'] : null;
+$dataFim = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['data_fim'] : null;
+$projetoIdFiltro = isset($_GET['projeto_id']) && $_GET['projeto_id'] !== '' ? (int)$_GET['projeto_id'] : null;
+$grupoIdFiltro = isset($_GET['grupo_id']) && $_GET['grupo_id'] !== '' ? (int)$_GET['grupo_id'] : null;
+$itemIdFiltro = isset($_GET['item_id']) && $_GET['item_id'] !== '' ? (int)$_GET['item_id'] : null;
+
+$where = array();
+$params = array();
+if ($dataInicio) { $where[] = 'e.data_entrada >= ?'; $params[] = $dataInicio; }
+if ($dataFim) { $where[] = 'e.data_entrada <= ?'; $params[] = $dataFim; }
+if ($projetoIdFiltro) { $where[] = 'e.projeto_id = ?'; $params[] = $projetoIdFiltro; }
+if ($grupoIdFiltro) { $where[] = 'i.grupo_id = ?'; $params[] = $grupoIdFiltro; }
+if ($itemIdFiltro) { $where[] = 'e.item_id = ?'; $params[] = $itemIdFiltro; }
+$whereSql = count($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM entradas e JOIN itens i ON i.id = e.item_id $whereSql");
+$stmt->execute($params);
+$totalEntradas = (int)$stmt->fetchColumn();
+
+$pag = paginar(25);
 $sql = "SELECT e.*, p.nome as projeto_nome, i.nome as item_nome, i.unidade, o.nome as origem_nome, o.categoria as origem_categoria
         FROM entradas e
         LEFT JOIN projetos p ON p.id = e.projeto_id
         LEFT JOIN origens o ON o.id = e.origem_id
         JOIN itens i ON i.id = e.item_id
-        ORDER BY e.data_entrada DESC, e.id DESC";
-$entradas = $pdo->query($sql)->fetchAll();
+        $whereSql
+        ORDER BY e.data_entrada DESC, e.id DESC
+        LIMIT {$pag['por_pagina']} OFFSET {$pag['offset']}";
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$entradas = $stmt->fetchAll();
 
 $projetos = $pdo->query("SELECT * FROM projetos WHERE status = 'Ativo' ORDER BY nome")->fetchAll();
 $itens = $pdo->query('SELECT * FROM itens WHERE ativo = 1 ORDER BY nome')->fetchAll();
 $origens = $pdo->query('SELECT * FROM origens WHERE ativo = 1 ORDER BY nome')->fetchAll();
+$grupos = $pdo->query('SELECT * FROM grupos_impacto WHERE ativo = 1 ORDER BY nome')->fetchAll();
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
@@ -23,6 +48,42 @@ require __DIR__ . '/includes/layout_top.php';
   </div>
   <button class="btn btn-sigis" data-bs-toggle="modal" data-bs-target="#modalEntrada">+ Registrar Entrada</button>
 </div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <input type="date" name="data_inicio" class="form-control form-control-sm" value="<?php echo e($dataInicio); ?>" placeholder="De">
+  </div>
+  <div class="col-auto">
+    <input type="date" name="data_fim" class="form-control form-control-sm" value="<?php echo e($dataFim); ?>" placeholder="Até">
+  </div>
+  <div class="col-auto">
+    <select name="projeto_id" class="form-select form-select-sm">
+      <option value="">Todos os projetos</option>
+      <?php foreach ($projetos as $p) { ?>
+        <option value="<?php echo $p['id']; ?>" <?php echo $projetoIdFiltro == $p['id'] ? 'selected' : ''; ?>><?php echo e($p['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="grupo_id" class="form-select form-select-sm">
+      <option value="">Todos os grupos</option>
+      <?php foreach ($grupos as $g) { ?>
+        <option value="<?php echo $g['id']; ?>" <?php echo $grupoIdFiltro == $g['id'] ? 'selected' : ''; ?>><?php echo e($g['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="item_id" class="form-select form-select-sm">
+      <option value="">Todos os itens</option>
+      <?php foreach ($itens as $it) { ?>
+        <option value="<?php echo $it['id']; ?>" <?php echo $itemIdFiltro == $it['id'] ? 'selected' : ''; ?>><?php echo e($it['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-sigis btn-sm">Filtrar</button>
+  </div>
+</form>
 
 <div class="card">
   <div class="table-responsive">
@@ -41,11 +102,17 @@ require __DIR__ . '/includes/layout_top.php';
           </tr>
         <?php } ?>
         <?php if (!count($entradas)) { ?>
-          <tr><td colspan="7" class="text-center text-muted py-4">Nenhuma entrada registrada ainda.</td></tr>
+          <tr><td colspan="7" class="text-center text-muted py-4">Nenhuma entrada encontrada.</td></tr>
         <?php } ?>
       </tbody>
     </table>
   </div>
+  <?php if ($totalEntradas > $pag['por_pagina']) { ?>
+    <div class="d-flex justify-content-between align-items-center p-3 pt-2">
+      <div class="small text-muted"><?php echo fmt_num($totalEntradas); ?> entrada(s) encontrada(s)</div>
+      <?php echo paginacao_html($pag['pagina'], $totalEntradas, $pag['por_pagina']); ?>
+    </div>
+  <?php } ?>
 </div>
 
 <div class="modal fade" id="modalEntrada" tabindex="-1">

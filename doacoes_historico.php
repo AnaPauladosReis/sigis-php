@@ -2,14 +2,39 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
 
-$doacoes = $pdo->query(
-    'SELECT d.id, d.data_doacao, d.vidas_impactadas, i.nome AS instituicao_nome, p.nome AS projeto_nome, t.id AS termo_id, t.numero AS termo_numero
+$dataInicio = isset($_GET['data_inicio']) && $_GET['data_inicio'] !== '' ? $_GET['data_inicio'] : null;
+$dataFim = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['data_fim'] : null;
+$instituicaoIdFiltro = isset($_GET['instituicao_id']) && $_GET['instituicao_id'] !== '' ? (int)$_GET['instituicao_id'] : null;
+$projetoIdFiltro = isset($_GET['projeto_id']) && $_GET['projeto_id'] !== '' ? (int)$_GET['projeto_id'] : null;
+
+$where = array();
+$params = array();
+if ($dataInicio) { $where[] = 'd.data_doacao >= ?'; $params[] = $dataInicio; }
+if ($dataFim) { $where[] = 'd.data_doacao <= ?'; $params[] = $dataFim; }
+if ($instituicaoIdFiltro) { $where[] = 'd.instituicao_id = ?'; $params[] = $instituicaoIdFiltro; }
+if ($projetoIdFiltro) { $where[] = 'd.projeto_id = ?'; $params[] = $projetoIdFiltro; }
+$whereSql = count($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM doacoes d $whereSql");
+$stmt->execute($params);
+$totalDoacoes = (int)$stmt->fetchColumn();
+
+$pag = paginar(25);
+$stmt = $pdo->prepare(
+    "SELECT d.id, d.data_doacao, d.vidas_impactadas, i.nome AS instituicao_nome, p.nome AS projeto_nome, t.id AS termo_id, t.numero AS termo_numero
      FROM doacoes d
      JOIN instituicoes i ON i.id = d.instituicao_id
      LEFT JOIN projetos p ON p.id = d.projeto_id
      LEFT JOIN termos t ON t.doacao_id = d.id
-     ORDER BY d.data_doacao DESC, d.id DESC'
-)->fetchAll();
+     $whereSql
+     ORDER BY d.data_doacao DESC, d.id DESC
+     LIMIT {$pag['por_pagina']} OFFSET {$pag['offset']}"
+);
+$stmt->execute($params);
+$doacoes = $stmt->fetchAll();
+
+$instituicoesFiltro = $pdo->query('SELECT id, nome FROM instituicoes ORDER BY nome')->fetchAll();
+$projetosFiltro = $pdo->query('SELECT id, nome FROM projetos ORDER BY nome')->fetchAll();
 
 require __DIR__ . '/includes/layout_top.php';
 ?>
@@ -20,6 +45,34 @@ require __DIR__ . '/includes/layout_top.php';
   </div>
   <a href="doacoes.php" class="btn btn-sigis">+ Nova Doação</a>
 </div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <input type="date" name="data_inicio" class="form-control form-control-sm" value="<?php echo e($dataInicio); ?>" placeholder="De">
+  </div>
+  <div class="col-auto">
+    <input type="date" name="data_fim" class="form-control form-control-sm" value="<?php echo e($dataFim); ?>" placeholder="Até">
+  </div>
+  <div class="col-auto">
+    <select name="instituicao_id" class="form-select form-select-sm">
+      <option value="">Todas as instituições</option>
+      <?php foreach ($instituicoesFiltro as $i) { ?>
+        <option value="<?php echo $i['id']; ?>" <?php echo $instituicaoIdFiltro == $i['id'] ? 'selected' : ''; ?>><?php echo e($i['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="projeto_id" class="form-select form-select-sm">
+      <option value="">Todos os projetos</option>
+      <?php foreach ($projetosFiltro as $p) { ?>
+        <option value="<?php echo $p['id']; ?>" <?php echo $projetoIdFiltro == $p['id'] ? 'selected' : ''; ?>><?php echo e($p['nome']); ?></option>
+      <?php } ?>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-sigis btn-sm">Filtrar</button>
+  </div>
+</form>
 
 <div class="card">
   <div class="table-responsive">
@@ -53,10 +106,16 @@ require __DIR__ . '/includes/layout_top.php';
           </tr>
         <?php } ?>
         <?php if (!count($doacoes)) { ?>
-          <tr><td colspan="6" class="text-center text-muted py-4">Nenhuma doação registrada ainda.</td></tr>
+          <tr><td colspan="6" class="text-center text-muted py-4">Nenhuma doação encontrada.</td></tr>
         <?php } ?>
       </tbody>
     </table>
   </div>
+  <?php if ($totalDoacoes > $pag['por_pagina']) { ?>
+    <div class="d-flex justify-content-between align-items-center p-3 pt-2">
+      <div class="small text-muted"><?php echo fmt_num($totalDoacoes); ?> doação(ões) encontrada(s)</div>
+      <?php echo paginacao_html($pag['pagina'], $totalDoacoes, $pag['por_pagina']); ?>
+    </div>
+  <?php } ?>
 </div>
 <?php require __DIR__ . '/includes/layout_bottom.php'; ?>
