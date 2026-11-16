@@ -338,7 +338,7 @@ Hoje `data_doacao` é sempre `CURDATE()`. Permitir informar a data no passo 3 (p
 ### [ ] 7.2 Filtros e paginação nas listagens (RF024)
 Entradas, produção, doações, evidências e movimentações: filtros por período, projeto, instituição, item e grupo; paginação de 25 em 25. Reaproveitar um helper `paginar()`.
 
-### [ ] 7.3 Relatórios com período e versão para impressão/PDF (RF018, RF023)
+### [x] 7.3 Relatórios com período e versão para impressão/PDF (RF018, RF023)
 - Filtro de data inicial/final em todos os relatórios.
 - Novos relatórios: movimentações de estoque e resíduos reaproveitados por projeto e período (RN025).
 - Versão HTML para impressão de cada relatório (CSS de impressão, "Salvar como PDF" do navegador), seguindo o mesmo caminho do termo — **sem biblioteca de PDF**, para manter zero dependências.
