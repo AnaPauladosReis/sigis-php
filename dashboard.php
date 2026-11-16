@@ -3,34 +3,88 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
 
 $hoje = new DateTime();
-$inicioMes = $hoje->format('Y-m-01');
 
-// ---- KPIs ----
-$instituicoesAtendidas = (int)$pdo->query('SELECT COUNT(DISTINCT instituicao_id) FROM doacoes')->fetchColumn();
-$stmt = $pdo->prepare('SELECT COUNT(DISTINCT instituicao_id) FROM doacoes WHERE data_doacao >= ?');
-$stmt->execute(array($inicioMes));
-$instituicoesMes = (int)$stmt->fetchColumn();
+// ---- Periodo do dashboard (mes atual, ano atual ou personalizado) ----
+$periodo = isset($_GET['periodo']) && in_array($_GET['periodo'], array('mes', 'ano', 'personalizado'), true) ? $_GET['periodo'] : 'mes';
+if ($periodo === 'personalizado' && validar_data($_GET['data_inicio'] ?? '') && validar_data($_GET['data_fim'] ?? '')) {
+    $dataInicio = $_GET['data_inicio'];
+    $dataFim = $_GET['data_fim'];
+    if ($dataInicio > $dataFim) {
+        $tmp = $dataInicio; $dataInicio = $dataFim; $dataFim = $tmp;
+    }
+} elseif ($periodo === 'ano') {
+    $dataInicio = $hoje->format('Y-01-01');
+    $dataFim = $hoje->format('Y-m-d');
+} else {
+    $periodo = 'mes';
+    $dataInicio = $hoje->format('Y-m-01');
+    $dataFim = $hoje->format('Y-m-d');
+}
 
-$itensDoados = (float)$pdo->query('SELECT COALESCE(SUM(quantidade),0) FROM doacao_itens')->fetchColumn();
-$stmt = $pdo->prepare('SELECT COALESCE(SUM(di.quantidade),0) FROM doacao_itens di JOIN doacoes d ON d.id = di.doacao_id WHERE d.data_doacao >= ?');
-$stmt->execute(array($inicioMes));
-$itensDoadosMes = (float)$stmt->fetchColumn();
+// ---- KPIs (todos escopados ao periodo selecionado, exceto projetos ativos) ----
+$stmt = $pdo->prepare('SELECT COUNT(DISTINCT instituicao_id) FROM doacoes WHERE data_doacao BETWEEN ? AND ?');
+$stmt->execute(array($dataInicio, $dataFim));
+$instituicoesAtendidas = (int)$stmt->fetchColumn();
 
-$residuoTotal = (float)$pdo->query('SELECT COALESCE(SUM(residuo_kg),0) FROM producoes')->fetchColumn();
-$stmt = $pdo->prepare('SELECT COALESCE(SUM(residuo_kg),0) FROM producoes WHERE data_producao >= ?');
-$stmt->execute(array($inicioMes));
-$residuoMes = (float)$stmt->fetchColumn();
+$projetosAtivos = (int)$pdo->query("SELECT COUNT(*) FROM projetos WHERE status = 'Ativo'")->fetchColumn();
 
-$vidasTotal = (float)$pdo->query('SELECT COALESCE(SUM(vidas_impactadas),0) FROM doacoes')->fetchColumn();
-$stmt = $pdo->prepare('SELECT COALESCE(SUM(vidas_impactadas),0) FROM doacoes WHERE data_doacao >= ?');
-$stmt->execute(array($inicioMes));
-$vidasMes = (float)$stmt->fetchColumn();
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM doacoes WHERE data_doacao BETWEEN ? AND ?');
+$stmt->execute(array($dataInicio, $dataFim));
+$doacoesRealizadas = (int)$stmt->fetchColumn();
+
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM producoes WHERE data_producao BETWEEN ? AND ?');
+$stmt->execute(array($dataInicio, $dataFim));
+$itensProduzidos = (int)$stmt->fetchColumn();
+
+// Itens doados: a soma bruta de quantidade mistura unidades (un + kg + L), por
+// isso o total e quebrado por unidade em vez de somado num unico numero.
+$stmt = $pdo->prepare(
+    "SELECT i.unidade, COALESCE(SUM(di.quantidade), 0) AS total
+     FROM doacao_itens di JOIN doacoes d ON d.id = di.doacao_id JOIN itens i ON i.id = di.item_id
+     WHERE d.data_doacao BETWEEN ? AND ?
+     GROUP BY i.unidade ORDER BY total DESC"
+);
+$stmt->execute(array($dataInicio, $dataFim));
+$itensDoadosPorUnidade = $stmt->fetchAll();
+$itensDoadosTexto = '0';
+if (count($itensDoadosPorUnidade)) {
+    $partes = array();
+    foreach ($itensDoadosPorUnidade as $r) {
+        $partes[] = fmt_num_min($r['total']) . ' ' . $r['unidade'];
+    }
+    $itensDoadosTexto = implode(' · ', $partes);
+}
+
+$stmt = $pdo->prepare('SELECT COALESCE(SUM(residuo_kg), 0) FROM producoes WHERE data_producao BETWEEN ? AND ?');
+$stmt->execute(array($dataInicio, $dataFim));
+$residuoTotal = (float)$stmt->fetchColumn();
+
+$stmt = $pdo->prepare('SELECT COALESCE(SUM(vidas_impactadas), 0) FROM doacoes WHERE data_doacao BETWEEN ? AND ?');
+$stmt->execute(array($dataInicio, $dataFim));
+$vidasTotal = (float)$stmt->fetchColumn();
+
+// Toneladas reutilizadas: peso do material recebido (entradas) que entrou para reaproveitamento.
+$stmt = $pdo->prepare(
+    "SELECT COALESCE(SUM(e.quantidade * i.peso_unitario), 0)
+     FROM entradas e JOIN itens i ON i.id = e.item_id
+     WHERE e.data_entrada BETWEEN ? AND ?"
+);
+$stmt->execute(array($dataInicio, $dataFim));
+$toneladasReutilizadas = (float)$stmt->fetchColumn() / 1000;
+$itensSemPeso = (int)$pdo->query('SELECT COUNT(*) FROM itens WHERE ativo = 1 AND peso_unitario = 0')->fetchColumn();
 
 $kpis = array(
-    array('label' => 'Instituições atendidas', 'value' => fmt_num($instituicoesAtendidas), 'delta' => '+' . fmt_num($instituicoesMes) . ' este mês'),
-    array('label' => 'Itens doados', 'value' => fmt_num($itensDoados), 'delta' => '+' . fmt_num($itensDoadosMes) . ' este mês'),
-    array('label' => 'Resíduos reaproveitados', 'value' => fmt_num($residuoTotal) . ' kg', 'delta' => '+' . fmt_num($residuoMes) . ' kg este mês'),
-    array('label' => 'Vidas impactadas', 'value' => fmt_num($vidasTotal, 1), 'delta' => '+' . fmt_num($vidasMes, 1) . ' este mês'),
+    array('label' => 'Instituições atendidas', 'value' => fmt_num($instituicoesAtendidas)),
+    array('label' => 'Projetos ativos', 'value' => fmt_num($projetosAtivos)),
+    array('label' => 'Doações realizadas', 'value' => fmt_num($doacoesRealizadas)),
+    array('label' => 'Itens produzidos', 'value' => fmt_num($itensProduzidos)),
+    array('label' => 'Itens doados', 'value' => $itensDoadosTexto),
+    array('label' => 'Resíduos reaproveitados', 'value' => fmt_num($residuoTotal) . ' kg'),
+    array('label' => 'Vidas impactadas', 'value' => fmt_num($vidasTotal, 1)),
+    array(
+        'label' => 'Toneladas reutilizadas', 'value' => fmt_num_min($toneladasReutilizadas, 3) . ' t',
+        'nota' => $itensSemPeso > 0 ? ($itensSemPeso . ' itens sem peso cadastrado — valor subestimado') : null,
+    ),
 );
 
 // ---- Producao social por mes (ultimos 6 meses) ----
@@ -102,8 +156,25 @@ $itensBaixos = $pdo->query(
 $pageTitle = 'Dashboard administrativo';
 require __DIR__ . '/includes/layout_top.php';
 ?>
-<div class="mb-1 fw-bold" style="font-size:1.35rem"><?php echo e($pageTitle); ?></div>
-<div class="text-muted mb-4">Visão consolidada das ações da Gerência de Responsabilidade Social</div>
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <div class="fw-bold" style="font-size:1.35rem"><?php echo e($pageTitle); ?></div>
+    <div class="text-muted">Visão consolidada das ações da Gerência de Responsabilidade Social</div>
+  </div>
+  <form method="get" class="d-flex align-items-center gap-2">
+    <select name="periodo" id="periodoSelect" class="form-select form-select-sm" onchange="document.getElementById('camposPersonalizado').classList.toggle('d-none', this.value !== 'personalizado')">
+      <option value="mes" <?php echo $periodo === 'mes' ? 'selected' : ''; ?>>Mês atual</option>
+      <option value="ano" <?php echo $periodo === 'ano' ? 'selected' : ''; ?>>Ano atual</option>
+      <option value="personalizado" <?php echo $periodo === 'personalizado' ? 'selected' : ''; ?>>Personalizado</option>
+    </select>
+    <div id="camposPersonalizado" class="d-flex align-items-center gap-2 <?php echo $periodo === 'personalizado' ? '' : 'd-none'; ?>">
+      <input type="date" name="data_inicio" class="form-control form-control-sm" value="<?php echo e($dataInicio); ?>" max="<?php echo date('Y-m-d'); ?>">
+      <span class="text-muted small">até</span>
+      <input type="date" name="data_fim" class="form-control form-control-sm" value="<?php echo e($dataFim); ?>" max="<?php echo date('Y-m-d'); ?>">
+    </div>
+    <button type="submit" class="btn btn-sigis btn-sm">Filtrar</button>
+  </form>
+</div>
 
 <div class="row g-3 mb-3">
   <?php foreach ($kpis as $k) { ?>
@@ -111,7 +182,9 @@ require __DIR__ . '/includes/layout_top.php';
       <div class="card p-3 h-100">
         <div class="kpi-label mb-2"><?php echo e($k['label']); ?></div>
         <div class="kpi-value"><?php echo e($k['value']); ?></div>
-        <div class="kpi-delta mt-1"><?php echo e($k['delta']); ?></div>
+        <?php if (!empty($k['nota'])) { ?>
+          <div class="small text-muted mt-1" title="Pesos unitários incompletos no cadastro de itens"><?php echo e($k['nota']); ?></div>
+        <?php } ?>
       </div>
     </div>
   <?php } ?>
