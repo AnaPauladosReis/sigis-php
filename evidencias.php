@@ -29,13 +29,19 @@ $evidencias = $stmt->fetchAll();
 
 $instituicoes = $pdo->query('SELECT * FROM instituicoes ORDER BY nome')->fetchAll();
 
+$relatorioDataInicio = isset($_GET['rel_data_inicio']) && $_GET['rel_data_inicio'] !== '' ? $_GET['rel_data_inicio'] : null;
+$relatorioDataFim = isset($_GET['rel_data_fim']) && $_GET['rel_data_fim'] !== '' ? $_GET['rel_data_fim'] : null;
+$relatorioPeriodoQuery = http_build_query(array('data_inicio' => $relatorioDataInicio, 'data_fim' => $relatorioDataFim));
+
 $relatorios = array(
-    array('nome' => 'Projetos Sociais', 'periodo' => 'Todos os registros', 'tipo' => 'projetos'),
-    array('nome' => 'Instituições Atendidas', 'periodo' => 'Todos os registros', 'tipo' => 'instituicoes'),
-    array('nome' => 'Entradas de Materiais', 'periodo' => 'Todos os registros', 'tipo' => 'entradas'),
-    array('nome' => 'Produção Social', 'periodo' => 'Todos os registros', 'tipo' => 'producao'),
-    array('nome' => 'Doações Realizadas', 'periodo' => 'Todos os registros', 'tipo' => 'doacoes'),
-    array('nome' => 'Vidas Impactadas', 'periodo' => 'Consolidado geral', 'tipo' => 'vidas'),
+    array('nome' => 'Projetos Sociais', 'tipo' => 'projetos', 'periodo' => false),
+    array('nome' => 'Instituições Atendidas', 'tipo' => 'instituicoes', 'periodo' => false),
+    array('nome' => 'Entradas de Materiais', 'tipo' => 'entradas', 'periodo' => true),
+    array('nome' => 'Produção Social', 'tipo' => 'producao', 'periodo' => true),
+    array('nome' => 'Doações Realizadas', 'tipo' => 'doacoes', 'periodo' => true),
+    array('nome' => 'Vidas Impactadas', 'tipo' => 'vidas', 'periodo' => true),
+    array('nome' => 'Movimentações de Estoque', 'tipo' => 'movimentacoes', 'periodo' => true),
+    array('nome' => 'Resíduos Reaproveitados por Projeto', 'tipo' => 'residuos_projeto', 'periodo' => true),
 );
 
 function evidencias_query_string($overrides) {
@@ -119,16 +125,41 @@ require __DIR__ . '/includes/layout_top.php';
   </nav>
 <?php } ?>
 
-<div class="fw-semibold mb-2" style="font-size:.9rem">Relatórios gerenciais</div>
+<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+  <div class="fw-semibold" style="font-size:.9rem">Relatórios gerenciais</div>
+  <form method="get" class="d-flex align-items-center gap-2">
+    <input type="hidden" name="instituicao_id" value="<?php echo e($instituicaoId); ?>">
+    <input type="hidden" name="data_inicio" value="<?php echo e($dataInicio); ?>">
+    <input type="hidden" name="data_fim" value="<?php echo e($dataFim); ?>">
+    <span class="text-muted small">Período dos relatórios:</span>
+    <input type="date" name="rel_data_inicio" class="form-control form-control-sm" value="<?php echo e($relatorioDataInicio); ?>" placeholder="De">
+    <span class="text-muted small">até</span>
+    <input type="date" name="rel_data_fim" class="form-control form-control-sm" value="<?php echo e($relatorioDataFim); ?>" placeholder="Até">
+    <button type="submit" class="btn btn-sigis-outline btn-sm">Aplicar</button>
+  </form>
+</div>
 <div class="row g-3">
-  <?php foreach ($relatorios as $r) { ?>
+  <?php foreach ($relatorios as $r) {
+      $qs = 'tipo=' . urlencode($r['tipo']) . ($r['periodo'] ? '&' . $relatorioPeriodoQuery : '');
+  ?>
     <div class="col-md-4">
       <div class="card p-3 d-flex flex-row justify-content-between align-items-center">
         <div>
           <div class="fw-semibold" style="font-size:.85rem"><?php echo e($r['nome']); ?></div>
-          <div class="small text-muted"><?php echo e($r['periodo']); ?></div>
+          <div class="small text-muted">
+            <?php if (!$r['periodo']) { ?>
+              Todos os registros
+            <?php } elseif ($relatorioDataInicio || $relatorioDataFim) { ?>
+              Período filtrado
+            <?php } else { ?>
+              Todos os registros
+            <?php } ?>
+          </div>
         </div>
-        <a class="small fw-semibold text-decoration-none" style="color:var(--blue)" href="relatorios_exportar.php?tipo=<?php echo e($r['tipo']); ?>">Exportar</a>
+        <div class="d-flex gap-2">
+          <a class="small fw-semibold text-decoration-none" style="color:var(--blue)" href="relatorios_visualizar.php?<?php echo e($qs); ?>">Visualizar</a>
+          <a class="small fw-semibold text-decoration-none" style="color:var(--blue)" href="relatorios_exportar.php?<?php echo e($qs); ?>">Exportar</a>
+        </div>
       </div>
     </div>
   <?php } ?>
