@@ -343,7 +343,7 @@ Entradas, produção, doações, evidências e movimentações: filtros por per�
 - Novos relatórios: movimentações de estoque e resíduos reaproveitados por projeto e período (RN025).
 - Versão HTML para impressão de cada relatório (CSS de impressão, "Salvar como PDF" do navegador), seguindo o mesmo caminho do termo — **sem biblioteca de PDF**, para manter zero dependências.
 
-### [ ] 7.4 Corrigir e completar o dashboard (RF017)
+### [x] 7.4 Corrigir e completar o dashboard (RF017)
 - **Bug:** "Itens doados" soma quantidades de unidades diferentes (`un` + `kg` + `L`). Mostrar o número de doações e/ou o total por unidade.
 - Acrescentar: projetos ativos, doações realizadas, itens produzidos, **toneladas reutilizadas** (`quantidade × peso_unitario`).
 - Filtro de período (mês atual, ano, personalizado).
