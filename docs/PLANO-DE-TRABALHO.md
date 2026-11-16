@@ -351,7 +351,7 @@ Entradas, produção, doações, evidências e movimentações: filtros por per�
 
 > ⚠ **Pendência de dados:** grande parte dos itens tem `peso_unitario = 0` na planilha. Sem esses pesos, o indicador de toneladas fica subestimado — levantar os pesos com a GERSC.
 
-### [ ] 7.5 Busca global da barra superior
+### [x] 7.5 Busca global da barra superior
 O campo "Buscar em SIGIS…" em `includes/layout_top.php` não faz nada (`onsubmit="return false"`). Implementar `busca.php` (instituições, itens, projetos, termos) **ou** remover o campo.
 
 ### [x] 7.6 Página do projeto (RF019)
