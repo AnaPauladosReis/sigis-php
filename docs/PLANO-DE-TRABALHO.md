@@ -354,7 +354,7 @@ Entradas, produção, doações, evidências e movimentações: filtros por per�
 ### [ ] 7.5 Busca global da barra superior
 O campo "Buscar em SIGIS…" em `includes/layout_top.php` não faz nada (`onsubmit="return false"`). Implementar `busca.php` (instituições, itens, projetos, termos) **ou** remover o campo.
 
-### [ ] 7.6 Página do projeto (RF019)
+### [x] 7.6 Página do projeto (RF019)
 `projeto.php?id=` com entradas, produção, doações, vidas impactadas e resíduos do projeto. (Aproveitar para trocar as consultas N+1 de `projetos.php` por uma consulta agregada.)
 
 ---
