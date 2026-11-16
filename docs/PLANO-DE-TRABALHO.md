@@ -335,7 +335,7 @@ Hoje `data_doacao` é sempre `CURDATE()`. Permitir informar a data no passo 3 (p
 ### [x] 7.1 Lista de termos com busca (RF014, RF024)
 `termo.php` hoje lista só os 10 últimos. Criar listagem completa com busca por número, instituição e período, e paginação.
 
-### [ ] 7.2 Filtros e paginação nas listagens (RF024)
+### [x] 7.2 Filtros e paginação nas listagens (RF024)
 Entradas, produção, doações, evidências e movimentações: filtros por período, projeto, instituição, item e grupo; paginação de 25 em 25. Reaproveitar um helper `paginar()`.
 
 ### [x] 7.3 Relatórios com período e versão para impressão/PDF (RF018, RF023)
