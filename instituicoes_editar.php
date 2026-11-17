@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('cadastros');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('instituicoes.php');

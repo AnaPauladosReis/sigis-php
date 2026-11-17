@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('cadastros');
 
 $categorias = array('Indústria', 'Multa social', 'Biblioteca', 'Campanha', 'Gincana', 'Troca solidária', 'Doação espontânea', 'Outra');
 $origens = $pdo->query('SELECT * FROM origens ORDER BY nome')->fetchAll();

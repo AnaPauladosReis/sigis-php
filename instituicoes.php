@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('cadastros');
 
 $q = isset($_GET['q']) ? trim($_GET['q']) : '';
 $stmt = $pdo->prepare('SELECT * FROM instituicoes WHERE nome LIKE ? OR cnpj LIKE ? ORDER BY nome');

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('itens');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('grupos.php');

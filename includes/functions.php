@@ -78,13 +78,35 @@ function e($s) {
 }
 
 /**
- * Trava minima so para as telas de usuarios, ate a matriz de permissoes da
- * tarefa 3.1 (require_perfil()/pode()) ser definida.
+ * Matriz de permissoes por perfil (tarefa 3.1, confirmada com a Ana a partir
+ * da tabela de perfis do documento da GERSC). Acoes fora da matriz (ex.:
+ * "consultas") nao tem restricao: qualquer perfil logado pode.
  */
-function exigir_administrador() {
-    if (empty($_SESSION['user_perfil']) || $_SESSION['user_perfil'] !== 'Administrador') {
+function permissoes_matriz() {
+    return array(
+        'operacoes' => array('Colaborador', 'Administrador'), // entradas, producao, evidencias
+        'cadastros' => array('Colaborador', 'Administrador'), // projetos, instituicoes, origens
+        'doacoes' => array('Administrador'),                  // direcionar doacao e emitir/cancelar termo
+        'itens' => array('Administrador'),                     // grupos, itens, multiplicadores, estoque
+        'admin' => array('Administrador'),                     // usuarios, auditoria
+    );
+}
+
+/** Verifica se o perfil da sessao atual pode executar a acao (usado para esconder menu/botoes). */
+function pode($acao) {
+    $matriz = permissoes_matriz();
+    if (!isset($matriz[$acao])) {
+        return true;
+    }
+    $perfil = !empty($_SESSION['user_perfil']) ? $_SESSION['user_perfil'] : null;
+    return in_array($perfil, $matriz[$acao], true);
+}
+
+/** Bloqueia a tela com 403 se o perfil da sessao atual nao puder executar a acao. */
+function require_perfil($acao) {
+    if (!pode($acao)) {
         http_response_code(403);
-        exit('Acesso restrito a administradores.');
+        exit('Acesso restrito para o seu perfil.');
     }
 }
 

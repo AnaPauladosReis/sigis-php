@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('doacoes');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('doacoes_historico.php');

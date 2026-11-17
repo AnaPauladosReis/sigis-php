@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('cadastros');
 
 $q = isset($_GET['q']) ? trim($_GET['q']) : '';
 

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
-exigir_administrador();
+require_perfil('admin');
 
 $perfis = array('Colaborador', 'Administrador', 'Gestor');
 $usuarios = $pdo->query('SELECT * FROM usuarios ORDER BY nome')->fetchAll();

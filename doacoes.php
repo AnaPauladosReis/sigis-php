@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('doacoes');
 
 if (empty($_SESSION['wizard']) || !is_array($_SESSION['wizard'])) {
     $_SESSION['wizard'] = array('step' => 1, 'instituicao_id' => null, 'selecoes' => array());

@@ -47,7 +47,9 @@ require __DIR__ . '/includes/layout_top.php';
     <div class="fw-bold" style="font-size:1.35rem">Evidências &amp; Relatórios</div>
     <div class="text-muted">Registro fotográfico das ações e relatórios gerenciais consolidados</div>
   </div>
-  <button class="btn btn-sigis" data-bs-toggle="modal" data-bs-target="#modalEvidencia">+ Nova Evidência</button>
+  <?php if (pode('operacoes')) { ?>
+    <button class="btn btn-sigis" data-bs-toggle="modal" data-bs-target="#modalEvidencia">+ Nova Evidência</button>
+  <?php } ?>
 </div>
 
 <div class="fw-semibold mb-2" style="font-size:.9rem">Evidências</div>

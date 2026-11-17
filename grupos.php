@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
+require_perfil('itens');
 
 $grupos = $pdo->query('SELECT * FROM grupos_impacto ORDER BY nome')->fetchAll();
 $projetos = $pdo->query('SELECT id, nome FROM projetos ORDER BY nome')->fetchAll();

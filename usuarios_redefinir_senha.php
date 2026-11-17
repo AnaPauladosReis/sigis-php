@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
-exigir_administrador();
+require_perfil('admin');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('usuarios.php');

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
-exigir_administrador();
+require_perfil('admin');
 
 $usuarioId = isset($_GET['usuario_id']) && $_GET['usuario_id'] !== '' ? (int)$_GET['usuario_id'] : null;
 $entidade = isset($_GET['entidade']) && $_GET['entidade'] !== '' ? $_GET['entidade'] : null;

@@ -34,24 +34,33 @@ $navConfig = array(
         array('id' => 'dashboard', 'label' => 'Dashboard'),
     )),
     array('label' => 'Cadastros', 'items' => array(
-        array('id' => 'projetos', 'label' => 'Projetos Sociais'),
-        array('id' => 'grupos', 'label' => 'Grupos de Impacto'),
-        array('id' => 'instituicoes', 'label' => 'Instituições Beneficiadas'),
+        array('id' => 'projetos', 'label' => 'Projetos Sociais', 'perfil' => 'cadastros'),
+        array('id' => 'grupos', 'label' => 'Grupos de Impacto', 'perfil' => 'itens'),
+        array('id' => 'instituicoes', 'label' => 'Instituições Beneficiadas', 'perfil' => 'cadastros'),
     )),
     array('label' => 'Operações', 'items' => array(
-        array('id' => 'entradas', 'label' => 'Entradas de Materiais'),
-        array('id' => 'origens', 'label' => 'Origens das Entradas'),
+        array('id' => 'entradas', 'label' => 'Entradas de Materiais', 'perfil' => 'operacoes'),
+        array('id' => 'origens', 'label' => 'Origens das Entradas', 'perfil' => 'cadastros'),
         array('id' => 'estoque', 'label' => 'Estoque'),
-        array('id' => 'producao', 'label' => 'Produção Social'),
-        array('id' => 'doacoes', 'label' => 'Direcionamento de Doações'),
-        array('id' => 'doacoes_historico', 'label' => 'Histórico de Doações'),
+        array('id' => 'producao', 'label' => 'Produção Social', 'perfil' => 'operacoes'),
+        array('id' => 'doacoes', 'label' => 'Direcionamento de Doações', 'perfil' => 'doacoes'),
+        array('id' => 'doacoes_historico', 'label' => 'Histórico de Doações', 'perfil' => 'doacoes'),
     )),
     array('label' => 'Documentos', 'items' => array(
         array('id' => 'termo', 'label' => 'Termo de Doação'),
         array('id' => 'evidencias', 'label' => 'Evidências & Relatórios'),
     )),
 );
-if (($u['perfil'] ?? null) === 'Administrador') {
+// Esconde do menu (e dos links diretos) o que o perfil logado nao pode usar (tarefa 3.1).
+foreach ($navConfig as &$grupoNav) {
+    $grupoNav['items'] = array_values(array_filter($grupoNav['items'], function ($item) {
+        return !isset($item['perfil']) || pode($item['perfil']);
+    }));
+}
+unset($grupoNav);
+$navConfig = array_values(array_filter($navConfig, function ($grupoNav) { return count($grupoNav['items']) > 0; }));
+
+if (pode('admin')) {
     $navConfig[] = array('label' => 'Administração', 'items' => array(
         array('id' => 'usuarios', 'label' => 'Usuários'),
         array('id' => 'auditoria', 'label' => 'Auditoria'),
