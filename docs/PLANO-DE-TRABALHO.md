@@ -193,7 +193,7 @@ P0 = necessário para a banca final · P1 = muito recomendado · P2 = se houver 
 | Grupos, itens e multiplicadores | — | ✔ | — |
 | Usuários, configurações, auditoria | — | ✔ | — |
 
-### [ ] 3.1 Controle de acesso por perfil
+### [x] 3.1 Controle de acesso por perfil
 **Problema:** `usuarios.perfil` existe e é guardado na sessão, mas nenhuma tela verifica — `require_login()` é o único controle.
 **Passos:**
 - Padronizar os valores de `usuarios.perfil` para `Colaborador`, `Administrador`, `Gestor` (migration).
