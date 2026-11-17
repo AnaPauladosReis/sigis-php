@@ -376,7 +376,7 @@ Já atendido em parte (multiplicador por item, editável; vidas gravadas na doa�
 
 > Manter o **runtime** sem dependências. Ferramentas de teste ficam só no ambiente de desenvolvimento.
 
-### [ ] 9.1 Isolar as regras de negócio em funções
+### [x] 9.1 Isolar as regras de negócio em funções
 Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($itens)`, `proximo_numero_termo($numerosExistentes, $ano)`, `validar_cnpj()`, `extensao_por_mime()`, `pode($perfil, $acao)`.
 
 ### [ ] 9.2 Testes unitários e de integração
