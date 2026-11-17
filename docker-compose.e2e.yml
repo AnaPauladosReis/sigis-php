@@ -1,0 +1,18 @@
+services:
+  app:
+    ports:
+      - "8081:80"
+
+  db:
+    environment:
+      SEED_TESTE: "1"
+    volumes:
+      - db_data_e2e:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./database/import_instituicoes_nn_2026.sql:/docker-entrypoint-initdb.d/02_instituicoes.sql
+      - ./database/docker-seed-teste.sh:/docker-entrypoint-initdb.d/03_seed_dados_teste.sh
+      - ./database/seed_dados_teste.sql:/seed-dados-teste.sql:ro
+      - ./database/mysql-charset.cnf:/etc/mysql/conf.d/charset.cnf
+
+volumes:
+  db_data_e2e:

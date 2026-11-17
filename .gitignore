@@ -3,3 +3,8 @@ docs/security-audit/
 config/db.local.php
 uploads/evidencias/*
 !uploads/evidencias/.gitkeep
+
+# Testes E2E (Node/Playwright, so em desenvolvimento)
+node_modules/
+test-results/
+playwright-report/

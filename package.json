@@ -1,0 +1,11 @@
+{
+  "name": "sigis-e2e",
+  "private": true,
+  "description": "Testes E2E do SIGIS (tarefa 9.3) - so em desenvolvimento, nao faz parte do runtime da aplicacao.",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}
