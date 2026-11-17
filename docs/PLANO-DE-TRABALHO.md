@@ -379,7 +379,7 @@ Já atendido em parte (multiplicador por item, editável; vidas gravadas na doa�
 ### [x] 9.1 Isolar as regras de negócio em funções
 Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($itens)`, `proximo_numero_termo($numerosExistentes, $ano)`, `validar_cnpj()`, `extensao_por_mime()`, `pode($perfil, $acao)`.
 
-### [ ] 9.2 Testes unitários e de integração
+### [x] 9.2 Testes unitários e de integração
 `tests/run.php`: um executor simples em PHP puro (sem Composer) com asserts, rodando contra um banco de teste (`sigis_test`). Cobrir: cálculo de vidas, numeração do termo (virada de ano), saldo nunca negativo, validação de CNPJ, matriz de permissões, extensão do upload.
 
 ### [ ] 9.3 Testes E2E com Playwright
