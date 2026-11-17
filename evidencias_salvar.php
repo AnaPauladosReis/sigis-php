@@ -60,15 +60,9 @@ if ($_FILES['arquivo']['size'] > $tamanhoMaximo) {
     redirect($voltarPara);
 }
 
-$extensoesPorMime = array(
-    'image/jpeg' => 'jpg',
-    'image/png' => 'png',
-    'image/webp' => 'webp',
-    'image/gif' => 'gif',
-    'application/pdf' => 'pdf',
-);
 $mimeDetectado = mime_content_type($_FILES['arquivo']['tmp_name']);
-if (!isset($extensoesPorMime[$mimeDetectado])) {
+$extensao = extensao_por_mime($mimeDetectado);
+if ($extensao === null) {
     flash_set('Formato de arquivo não suportado. Envie JPG, PNG, WEBP, GIF ou PDF.', 'danger');
     redirect($voltarPara);
 }
@@ -78,7 +72,7 @@ if ($mimeDetectado !== 'application/pdf' && !@getimagesize($_FILES['arquivo']['t
 }
 $tipoEvidencia = $mimeDetectado === 'application/pdf' ? 'documento' : 'foto';
 
-$nomeArquivo = 'evidencia-' . bin2hex(random_bytes(8)) . '.' . $extensoesPorMime[$mimeDetectado];
+$nomeArquivo = 'evidencia-' . bin2hex(random_bytes(8)) . '.' . $extensao;
 $destino = __DIR__ . '/uploads/evidencias/' . $nomeArquivo;
 
 if (!move_uploaded_file($_FILES['arquivo']['tmp_name'], $destino)) {

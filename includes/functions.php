@@ -77,34 +77,15 @@ function e($s) {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }
 
-/**
- * Matriz de permissoes por perfil (tarefa 3.1, confirmada com a Ana a partir
- * da tabela de perfis do documento da GERSC). Acoes fora da matriz (ex.:
- * "consultas") nao tem restricao: qualquer perfil logado pode.
- */
-function permissoes_matriz() {
-    return array(
-        'operacoes' => array('Colaborador', 'Administrador'), // entradas, producao, evidencias
-        'cadastros' => array('Colaborador', 'Administrador'), // projetos, instituicoes, origens
-        'doacoes' => array('Administrador'),                  // direcionar doacao e emitir/cancelar termo
-        'itens' => array('Administrador'),                     // grupos, itens, multiplicadores, estoque
-        'admin' => array('Administrador'),                     // usuarios, auditoria
-    );
-}
-
-/** Verifica se o perfil da sessao atual pode executar a acao (usado para esconder menu/botoes). */
-function pode($acao) {
-    $matriz = permissoes_matriz();
-    if (!isset($matriz[$acao])) {
-        return true;
-    }
+/** Verifica se o perfil da sessao atual pode executar a acao (usado para esconder menu/botoes); pode($perfil, $acao) e a regra pura, em regras.php. */
+function pode_sessao($acao) {
     $perfil = !empty($_SESSION['user_perfil']) ? $_SESSION['user_perfil'] : null;
-    return in_array($perfil, $matriz[$acao], true);
+    return pode($perfil, $acao);
 }
 
 /** Bloqueia a tela com 403 se o perfil da sessao atual nao puder executar a acao. */
 function require_perfil($acao) {
-    if (!pode($acao)) {
+    if (!pode_sessao($acao)) {
         http_response_code(403);
         exit('Acesso restrito para o seu perfil.');
     }
@@ -140,25 +121,6 @@ function validar_data($data, $permitirFutura = false) {
 
 function validar_numero_positivo($valor) {
     return is_numeric($valor) && (float)$valor > 0;
-}
-
-/** Valida CNPJ pelo formato (14 digitos, nao repetidos) e pelos digitos verificadores. */
-function validar_cnpj($cnpj) {
-    $cnpj = preg_replace('/\D/', '', (string)$cnpj);
-    if (strlen($cnpj) !== 14 || preg_match('/^(\d)\1{13}$/', $cnpj)) {
-        return false;
-    }
-    $calcularDv = function ($base, $pesos) {
-        $soma = 0;
-        foreach ($pesos as $i => $peso) {
-            $soma += (int)$base[$i] * $peso;
-        }
-        $resto = $soma % 11;
-        return $resto < 2 ? 0 : 11 - $resto;
-    };
-    $dv1 = $calcularDv($cnpj, array(5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2));
-    $dv2 = $calcularDv($cnpj . $dv1, array(6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2));
-    return $cnpj === substr($cnpj, 0, 12) . $dv1 . $dv2;
 }
 
 /** Confere se existe um registro com esse id numa tabela da lista permitida (evita SQL injection no nome da tabela). */

@@ -63,21 +63,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erro = 'Informe uma data válida para a doação (não futura).';
         } else {
             // recalcula vidas e valida saldo no momento da confirmacao
-            $vidasTotal = 0;
             $itensPorId = array();
             foreach ($estoqueItens as $it) { $itensPorId[$it['item_id']] = $it; }
 
             // projeto da doacao = projeto comum a todos os itens selecionados; NULL se forem de projetos diferentes
             $projetosSelecionados = array();
+            $itensParaVidas = array();
             foreach ($wizard['selecoes'] as $itemId => $qtd) {
                 if (!isset($itensPorId[$itemId]) || $qtd > (float)$itensPorId[$itemId]['saldo']) {
                     $erro = 'Saldo insuficiente para um dos itens selecionados. Revise as quantidades.';
                     break;
                 }
-                $vidasTotal += $qtd * (float)$itensPorId[$itemId]['multiplicador'];
+                $itensParaVidas[] = array('quantidade' => $qtd, 'multiplicador' => $itensPorId[$itemId]['multiplicador']);
                 $projetosSelecionados[(int)$itensPorId[$itemId]['projeto_id']] = true;
             }
-            $vidasTotal = round($vidasTotal, 1);
+            $vidasTotal = calcular_vidas($itensParaVidas);
             $projetoId = count($projetosSelecionados) === 1 ? array_key_first($projetosSelecionados) : null;
             if ($projetoId === 0) { $projetoId = null; }
 
@@ -91,21 +91,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmtItem = $pdo->prepare('INSERT INTO doacao_itens (doacao_id, item_id, quantidade, projeto_id, vidas_impactadas) VALUES (?, ?, ?, ?, ?)');
                     foreach ($wizard['selecoes'] as $itemId => $qtd) {
                         $itemProjetoId = !empty($itensPorId[$itemId]['projeto_id']) ? (int)$itensPorId[$itemId]['projeto_id'] : null;
-                        $itemVidas = round($qtd * (float)$itensPorId[$itemId]['multiplicador'], 1);
+                        $itemVidas = calcular_vidas(array(array('quantidade' => $qtd, 'multiplicador' => $itensPorId[$itemId]['multiplicador'])));
                         $stmtItem->execute(array($doacaoId, $itemId, $qtd, $itemProjetoId, $itemVidas));
                         estoque_movimentar($pdo, (int)$itemId, -$qtd, 'doacao', 'doacao', $doacaoId);
                     }
 
                     // gera o numero sequencial do termo no padrao oficial "NNN/AAAA" (sequencia reinicia a cada ano da data da doacao)
                     $ano = date('Y', strtotime($dataDoacao));
-                    $ultimo = 0;
-                    $stmt = $pdo->query("SELECT numero FROM termos WHERE numero LIKE '%/" . $ano . "'");
-                    foreach ($stmt->fetchAll() as $row) {
-                        if (preg_match('#^(\d+)/' . $ano . '$#', $row['numero'], $m)) {
-                            $ultimo = max($ultimo, (int)$m[1]);
-                        }
-                    }
-                    $numero = sprintf('%03d', $ultimo + 1) . '/' . $ano;
+                    $numerosExistentes = $pdo->query("SELECT numero FROM termos WHERE numero LIKE '%/" . $ano . "'")->fetchAll(PDO::FETCH_COLUMN);
+                    $numero = proximo_numero_termo($numerosExistentes, $ano);
 
                     $stmt = $pdo->prepare('INSERT INTO termos (doacao_id, numero, emitido_em) VALUES (?, ?, ?)');
                     $stmt->execute(array($doacaoId, $numero, $dataDoacao));
@@ -150,13 +144,14 @@ $resumoItens = array();
 if ($wizard['step'] === 3 && !empty($wizard['selecoes'])) {
     $itensPorId = array();
     foreach ($estoqueItens as $it) { $itensPorId[$it['item_id']] = $it; }
+    $itensParaVidasPreview = array();
     foreach ($wizard['selecoes'] as $itemId => $qtd) {
         if (isset($itensPorId[$itemId])) {
-            $vidasTotalPreview += $qtd * (float)$itensPorId[$itemId]['multiplicador'];
+            $itensParaVidasPreview[] = array('quantidade' => $qtd, 'multiplicador' => $itensPorId[$itemId]['multiplicador']);
             $resumoItens[] = array('nome' => $itensPorId[$itemId]['nome'], 'qtd' => $qtd, 'unidade' => $itensPorId[$itemId]['unidade']);
         }
     }
-    $vidasTotalPreview = round($vidasTotalPreview, 1);
+    $vidasTotalPreview = calcular_vidas($itensParaVidasPreview);
 }
 
 require __DIR__ . '/includes/layout_top.php';
