@@ -60,6 +60,12 @@ function auditoria_diferencas($antesJson, $depoisJson) {
             $diferencas[$campo] = array($valorAntigo, $valorNovo);
         }
     }
+    // Campos que so existiam no "antes" (removidos no "depois") tambem contam como mudanca.
+    foreach ($antes as $campo => $valorAntigo) {
+        if (!array_key_exists($campo, $depois)) {
+            $diferencas[$campo] = array($valorAntigo, null);
+        }
+    }
     return $diferencas;
 }
 
@@ -128,7 +134,7 @@ require __DIR__ . '/includes/layout_top.php';
             <td class="text-muted"><?php echo e($r['usuario_nome'] ?: '—'); ?></td>
             <td><?php echo e($acoes[$r['acao']] ?? $r['acao']); ?></td>
             <td class="fw-medium text-dark"><?php echo e($r['entidade']); ?></td>
-            <td class="text-muted">#<?php echo $r['entidade_id'] ?? '—'; ?></td>
+            <td class="text-muted">#<?php echo e($r['entidade_id'] ?? '—'); ?></td>
             <td class="pe-3 small">
               <?php if (!count($diferencas)) { ?>
                 <span class="text-muted">—</span>

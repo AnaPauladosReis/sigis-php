@@ -32,7 +32,7 @@ $stmt = $pdo->prepare("SELECT COUNT(*) FROM movimentacoes m JOIN itens i ON i.id
 $stmt->execute($params);
 $totalMovimentacoes = (int)$stmt->fetchColumn();
 
-$pag = paginar(25);
+$pag = paginar(25, $totalMovimentacoes);
 $sql = "SELECT m.*, i.nome AS item_nome, i.unidade, u.nome AS usuario_nome
         FROM movimentacoes m
         JOIN itens i ON i.id = m.item_id

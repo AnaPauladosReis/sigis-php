@@ -76,7 +76,7 @@ function relatorio_buscar(PDO $pdo, $tipo, $dataInicio, $dataFim) {
             break;
 
         case 'movimentacoes':
-            list($where, $params) = relatorio_periodo_condicao('m.criado_em', $dataInicio, $dataFim);
+            list($where, $params) = relatorio_periodo_condicao('DATE(m.criado_em)', $dataInicio, $dataFim);
             $sql = "SELECT m.criado_em AS Data, i.nome AS Item, m.tipo AS Tipo, m.quantidade AS Quantidade, i.unidade AS Unidade, m.saldo_apos AS Saldo_Apos, m.motivo AS Motivo, COALESCE(u.nome,'—') AS Usuario
                     FROM movimentacoes m JOIN itens i ON i.id = m.item_id LEFT JOIN usuarios u ON u.id = m.usuario_id
                     $where ORDER BY m.criado_em DESC";

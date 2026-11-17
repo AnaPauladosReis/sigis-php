@@ -21,7 +21,7 @@ $stmt = $pdo->prepare("SELECT COUNT(*) FROM producoes pr LEFT JOIN itens i ON i.
 $stmt->execute($params);
 $totalProducoes = (int)$stmt->fetchColumn();
 
-$pag = paginar(25);
+$pag = paginar(25, $totalProducoes);
 $sql = "SELECT pr.*, p.nome as projeto_nome, i.nome as item_nome, i.unidade as item_unidade, ig.nome as item_gerado_nome
         FROM producoes pr
         LEFT JOIN projetos p ON p.id = pr.projeto_id

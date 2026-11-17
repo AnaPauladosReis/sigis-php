@@ -191,9 +191,19 @@ function active_screen() {
     return $file;
 }
 
-/** Le o parametro "pagina" da query string e devolve os limites para paginar uma listagem (RF024). */
-function paginar($porPagina = 25) {
+/**
+ * Le o parametro "pagina" da query string e devolve os limites para paginar
+ * uma listagem (RF024). Quando $totalRegistros e informado (a contagem ja
+ * deve estar disponivel antes de montar a consulta principal), a pagina e
+ * limitada a ultima pagina existente — evita OFFSET alem do fim quando um
+ * link/favorito aponta para uma pagina que sumiu apos um filtro.
+ */
+function paginar($porPagina = 25, $totalRegistros = null) {
     $pagina = isset($_GET['pagina']) ? max(1, (int)$_GET['pagina']) : 1;
+    if ($totalRegistros !== null) {
+        $totalPaginas = max(1, (int)ceil($totalRegistros / $porPagina));
+        $pagina = min($pagina, $totalPaginas);
+    }
     return array('pagina' => $pagina, 'offset' => ($pagina - 1) * $porPagina, 'por_pagina' => $porPagina);
 }
 
@@ -218,18 +228,30 @@ function paginacao_html($paginaAtual, $totalRegistros, $porPagina) {
  * Registra uma linha de auditoria (RF020, RN030, RN034, RNF008). $antes e
  * $depois sao arrays associativos com o estado relevante do registro (ou
  * null quando nao se aplica, ex.: criacao nao tem "antes"); nunca passar
- * senha/hash neles.
+ * senha/hash neles. E chamada depois do commit da acao principal em todo
+ * *_salvar.php — se a propria gravacao da auditoria falhar, so registra o
+ * erro no log e segue, para nao transformar uma acao ja bem-sucedida numa
+ * tela de erro para o usuario.
  */
 function auditar(PDO $pdo, $acao, $entidade, $entidadeId, $antes = null, $depois = null) {
-    $usuarioId = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
-    $stmt = $pdo->prepare('INSERT INTO auditoria (usuario_id, acao, entidade, entidade_id, antes, depois, ip) VALUES (?, ?, ?, ?, ?, ?, ?)');
-    $stmt->execute(array(
-        $usuarioId,
-        $acao,
-        $entidade,
-        $entidadeId,
-        $antes !== null ? json_encode($antes, JSON_UNESCAPED_UNICODE) : null,
-        $depois !== null ? json_encode($depois, JSON_UNESCAPED_UNICODE) : null,
-        isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null,
-    ));
+    try {
+        $usuarioId = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+        $stmt = $pdo->prepare('INSERT INTO auditoria (usuario_id, acao, entidade, entidade_id, antes, depois, ip) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $stmt->execute(array(
+            $usuarioId,
+            $acao,
+            $entidade,
+            $entidadeId,
+            $antes !== null ? json_encode($antes, JSON_UNESCAPED_UNICODE) : null,
+            $depois !== null ? json_encode($depois, JSON_UNESCAPED_UNICODE) : null,
+            isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null,
+        ));
+    } catch (Exception $ex) {
+        error_log('Falha ao gravar auditoria (' . $acao . ' ' . $entidade . '): ' . $ex->getMessage());
+    }
+}
+
+/** Escapa os curingas do SQL LIKE (%, _ e a propria barra invertida) antes de montar um padrao "%...%". */
+function like_escapar($valor) {
+    return str_replace(array('\\', '%', '_'), array('\\\\', '\\%', '\\_'), $valor);
 }

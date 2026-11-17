@@ -9,18 +9,32 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute(array('%' . $q . '%'));
 $projetos = $stmt->fetchAll();
 
-// Agregados calculados de uma vez (1 consulta por metrica, nao 1 por projeto) para evitar N+1.
+// Agregados calculados de uma vez (1 consulta por metrica, nao 1 por projeto) para evitar N+1,
+// restritos aos projetos que passaram no filtro de busca.
 $gruposPorProjeto = array();
-foreach ($pdo->query('SELECT e.projeto_id, COUNT(DISTINCT i.grupo_id) AS total FROM entradas e JOIN itens i ON i.id = e.item_id GROUP BY e.projeto_id') as $row) {
-    $gruposPorProjeto[$row['projeto_id']] = (int)$row['total'];
-}
 $itensPorProjeto = array();
-foreach ($pdo->query('SELECT projeto_id, COALESCE(SUM(quantidade),0) AS total FROM entradas GROUP BY projeto_id') as $row) {
-    $itensPorProjeto[$row['projeto_id']] = (float)$row['total'];
-}
 $vidasPorProjeto = array();
-foreach ($pdo->query('SELECT projeto_id, COALESCE(SUM(vidas_impactadas),0) AS total FROM doacoes GROUP BY projeto_id') as $row) {
-    $vidasPorProjeto[$row['projeto_id']] = (float)$row['total'];
+$idsProjetos = array_column($projetos, 'id');
+if (count($idsProjetos)) {
+    $placeholders = implode(',', array_fill(0, count($idsProjetos), '?'));
+
+    $stmt = $pdo->prepare("SELECT e.projeto_id, COUNT(DISTINCT i.grupo_id) AS total FROM entradas e JOIN itens i ON i.id = e.item_id WHERE e.projeto_id IN ($placeholders) GROUP BY e.projeto_id");
+    $stmt->execute($idsProjetos);
+    foreach ($stmt as $row) {
+        $gruposPorProjeto[$row['projeto_id']] = (int)$row['total'];
+    }
+
+    $stmt = $pdo->prepare("SELECT projeto_id, COALESCE(SUM(quantidade),0) AS total FROM entradas WHERE projeto_id IN ($placeholders) GROUP BY projeto_id");
+    $stmt->execute($idsProjetos);
+    foreach ($stmt as $row) {
+        $itensPorProjeto[$row['projeto_id']] = (float)$row['total'];
+    }
+
+    $stmt = $pdo->prepare("SELECT projeto_id, COALESCE(SUM(vidas_impactadas),0) AS total FROM doacoes WHERE projeto_id IN ($placeholders) GROUP BY projeto_id");
+    $stmt->execute($idsProjetos);
+    foreach ($stmt as $row) {
+        $vidasPorProjeto[$row['projeto_id']] = (float)$row['total'];
+    }
 }
 foreach ($projetos as &$p) {
     $p['grupos'] = isset($gruposPorProjeto[$p['id']]) ? $gruposPorProjeto[$p['id']] : 0;

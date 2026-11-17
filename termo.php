@@ -46,7 +46,7 @@ $dataFimBusca = isset($_GET['data_fim']) && $_GET['data_fim'] !== '' ? $_GET['da
 
 $whereTermos = array();
 $paramsTermos = array();
-if ($numeroBusca) { $whereTermos[] = 't.numero LIKE ?'; $paramsTermos[] = '%' . $numeroBusca . '%'; }
+if ($numeroBusca) { $whereTermos[] = 't.numero LIKE ?'; $paramsTermos[] = '%' . like_escapar($numeroBusca) . '%'; }
 if ($instituicaoIdBusca) { $whereTermos[] = 'd.instituicao_id = ?'; $paramsTermos[] = $instituicaoIdBusca; }
 if ($dataInicioBusca) { $whereTermos[] = 't.emitido_em >= ?'; $paramsTermos[] = $dataInicioBusca; }
 if ($dataFimBusca) { $whereTermos[] = 't.emitido_em <= ?'; $paramsTermos[] = $dataFimBusca; }
@@ -56,7 +56,7 @@ $stmt = $pdo->prepare("SELECT COUNT(*) FROM termos t JOIN doacoes d ON d.id = t.
 $stmt->execute($paramsTermos);
 $totalTermos = (int)$stmt->fetchColumn();
 
-$pag = paginar(25);
+$pag = paginar(25, $totalTermos);
 $stmt = $pdo->prepare(
     "SELECT t.id, t.numero, t.emitido_em, i.nome as instituicao_nome,
             EXISTS(SELECT 1 FROM evidencias ev WHERE ev.doacao_id = t.doacao_id) AS tem_evidencia

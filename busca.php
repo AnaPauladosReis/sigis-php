@@ -10,7 +10,7 @@ $projetos = array();
 $termos = array();
 
 if ($q !== '') {
-    $like = '%' . $q . '%';
+    $like = '%' . like_escapar($q) . '%';
 
     $stmt = $pdo->prepare('SELECT id, nome, bairro, tipo FROM instituicoes WHERE nome LIKE ? ORDER BY nome LIMIT 10');
     $stmt->execute(array($like));

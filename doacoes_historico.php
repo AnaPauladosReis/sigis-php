@@ -19,7 +19,7 @@ $stmt = $pdo->prepare("SELECT COUNT(*) FROM doacoes d $whereSql");
 $stmt->execute($params);
 $totalDoacoes = (int)$stmt->fetchColumn();
 
-$pag = paginar(25);
+$pag = paginar(25, $totalDoacoes);
 $stmt = $pdo->prepare(
     "SELECT d.id, d.data_doacao, d.vidas_impactadas, i.nome AS instituicao_nome, p.nome AS projeto_nome, t.id AS termo_id, t.numero AS termo_numero
      FROM doacoes d

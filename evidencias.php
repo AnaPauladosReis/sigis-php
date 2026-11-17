@@ -17,7 +17,7 @@ $stmt = $pdo->prepare("SELECT COUNT(*) FROM evidencias ev $whereSql");
 $stmt->execute($params);
 $totalEvidencias = (int)$stmt->fetchColumn();
 
-$pag = paginar(12);
+$pag = paginar(12, $totalEvidencias);
 $sql = "SELECT ev.*, i.nome as instituicao_nome FROM evidencias ev LEFT JOIN instituicoes i ON i.id = ev.instituicao_id $whereSql ORDER BY ev.data_evidencia DESC, ev.id DESC LIMIT {$pag['por_pagina']} OFFSET {$pag['offset']}";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);

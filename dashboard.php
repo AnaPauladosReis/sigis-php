@@ -16,6 +16,9 @@ if ($periodo === 'personalizado' && validar_data($_GET['data_inicio'] ?? '') && 
     $dataInicio = $hoje->format('Y-01-01');
     $dataFim = $hoje->format('Y-m-d');
 } else {
+    if ($periodo === 'personalizado') {
+        flash_set('Período personalizado inválido. Mostrando o mês atual.', 'danger');
+    }
     $periodo = 'mes';
     $dataInicio = $hoje->format('Y-m-01');
     $dataFim = $hoje->format('Y-m-d');
