@@ -2,13 +2,14 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_login();
 
-// Campos fixos do cabeçalho/rodapé do modelo oficial "Declaração Doação de Itens (Parceiros)" do SESI.
-// Alterar aqui caso a regional, a cidade de emissão ou o(a) signatário(a) mudem.
+// Campos do cabeçalho/rodapé do modelo oficial "Declaração Doação de Itens (Parceiros)" do SESI.
+// Regional, cidade e signatário(a) vêm de configuracoes.php (tarefa 8.1, Administrador);
+// TERMO_TIPO não está nessa tela porque é fixo ao modelo "Parceiros", não uma configuração.
 define('TERMO_TIPO', 'Parceiros');
-define('TERMO_REGIONAL', 'Regional Norte Nordeste');
-define('TERMO_CIDADE', 'Joinville');
-define('TERMO_SIGNATARIO_NOME', 'Simone Brandão');
-define('TERMO_SIGNATARIO_CARGO', 'Interlocutora da Responsabilidade Social e Cultura SESI');
+define('TERMO_REGIONAL', config_get($pdo, 'termo_regional', 'Regional Norte Nordeste'));
+define('TERMO_CIDADE', config_get($pdo, 'termo_cidade', 'Joinville'));
+define('TERMO_SIGNATARIO_NOME', config_get($pdo, 'termo_signatario_nome', 'Simone Brandão'));
+define('TERMO_SIGNATARIO_CARGO', config_get($pdo, 'termo_signatario_cargo', 'Interlocutora da Responsabilidade Social e Cultura SESI'));
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 

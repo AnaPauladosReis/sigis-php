@@ -99,7 +99,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // gera o numero sequencial do termo no padrao oficial "NNN/AAAA" (sequencia reinicia a cada ano da data da doacao)
                     $ano = date('Y', strtotime($dataDoacao));
                     $numerosExistentes = $pdo->query("SELECT numero FROM termos WHERE numero LIKE '%/" . $ano . "'")->fetchAll(PDO::FETCH_COLUMN);
-                    $numero = proximo_numero_termo($numerosExistentes, $ano);
+                    $numeroInicial = (int)config_get($pdo, 'termo_numero_inicial', '1');
+                    $numero = proximo_numero_termo($numerosExistentes, $ano, $numeroInicial);
 
                     $stmt = $pdo->prepare('INSERT INTO termos (doacao_id, numero, emitido_em) VALUES (?, ?, ?)');
                     $stmt->execute(array($doacaoId, $numero, $dataDoacao));

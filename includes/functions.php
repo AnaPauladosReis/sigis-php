@@ -3,6 +3,19 @@
  * Funcoes utilitarias compartilhadas por todo o sistema.
  */
 
+/** Le uma configuracao do sistema (tabela configuracoes, tarefa 8.1), com cache por requisicao. */
+function config_get(PDO $pdo, $chave, $padrao = '') {
+    static $cache = null;
+    if ($cache === null) {
+        $cache = array();
+        $stmt = $pdo->query('SELECT chave, valor FROM configuracoes');
+        foreach ($stmt->fetchAll() as $row) {
+            $cache[$row['chave']] = $row['valor'];
+        }
+    }
+    return isset($cache[$chave]) ? $cache[$chave] : $padrao;
+}
+
 function require_login() {
     if (empty($_SESSION['user_id'])) {
         header('Location: login.php');

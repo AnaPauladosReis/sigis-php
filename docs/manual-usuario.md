@@ -176,6 +176,10 @@ Telas restritas à ação `admin` — só Administrador.
 
 Log de toda ação de criar/editar/excluir/alterar senha no sistema, com data, usuário, entidade afetada e o que mudou (quando aplicável). Filtra por usuário, entidade, ação e período — é o rastro de "quem fez o quê" (RF020).
 
+### Configurações (tarefa 8.1)
+
+Dados do cabeçalho do Termo de Doação (regional, cidade de emissão, nome e cargo do(a) signatário(a)) e o número inicial do termo — antes fixos no código, agora editáveis sem precisar mexer em arquivo. O número inicial só tem efeito no primeiro termo emitido de um ano; havendo algum termo já emitido naquele ano, a numeração simplesmente continua a partir do último. Toda alteração fica registrada na Auditoria.
+
 ## Meu Perfil
 
 ![Meu Perfil](screenshots/perfil.jpg)

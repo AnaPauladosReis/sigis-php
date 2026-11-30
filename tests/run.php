@@ -72,6 +72,11 @@ assert_igual('003/2026', proximo_numero_termo(array('001/2026', '002/2026'), '20
 assert_igual('001/2026', proximo_numero_termo(array('015/2025', '020/2025'), '2026'), 'termos de anos anteriores nao afetam a numeracao do ano novo (virada de ano)');
 assert_igual('011/2026', proximo_numero_termo(array('010/2026', '003/2025', '099/2027'), '2026'), 'ignora numeros de outros anos mesmo misturados na lista');
 
+// Numero inicial configuravel (tarefa 8.1): so vale enquanto nao ha nenhum termo no ano.
+assert_igual('050/2026', proximo_numero_termo(array(), '2026', 50), 'numero inicial configurado e usado no primeiro termo do ano');
+assert_igual('051/2026', proximo_numero_termo(array('050/2026'), '2026', 50), 'com termos ja emitidos, o numero inicial e ignorado e a sequencia continua normalmente');
+assert_igual('001/2026', proximo_numero_termo(array(), '2026', 0), 'numero inicial invalido (0 ou negativo) cai para 1');
+
 // =================================================================
 // Validacao de CNPJ
 // =================================================================

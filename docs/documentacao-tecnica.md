@@ -73,7 +73,7 @@ Três perfis (`usuarios.perfil`): **Administrador**, **Gestor**, **Colaborador**
 | `cadastros` | Projetos Sociais, Instituições Beneficiadas, Origens das Entradas | ✅ | ❌ | ✅ |
 | `itens` | Grupos de Impacto & Itens, ajuste/mínimo de Estoque | ✅ | ❌ | ❌ |
 | `doacoes` | Direcionamento de Doações, Histórico (incl. cancelar) | ✅ | ❌ | ❌ |
-| `admin` | Usuários, Auditoria | ✅ | ❌ | ❌ |
+| `admin` | Usuários, Auditoria, Configurações | ✅ | ❌ | ❌ |
 | *(fora da matriz)* | Dashboard, Estoque (consulta), Evidências (consulta), Termo, Relatórios, Movimentações, Busca, Meu Perfil | ✅ | ✅ | ✅ |
 
 Testada em `tests/run.php` (seção "Matriz de permissões por perfil", tarefa 3.1/9.2).

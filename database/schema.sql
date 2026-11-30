@@ -360,6 +360,21 @@ CREATE TABLE evidencias (
 -- fictícios evidencia-014x.jpg nunca existiram em uploads/evidencias/).
 
 -- ---------------------------------------------------------
+-- Configuracoes do sistema (RF022, tarefa 8.1)
+-- ---------------------------------------------------------
+CREATE TABLE configuracoes (
+  chave VARCHAR(50) PRIMARY KEY,
+  valor VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+INSERT INTO configuracoes (chave, valor) VALUES
+('termo_regional', 'Regional Norte Nordeste'),
+('termo_cidade', 'Joinville'),
+('termo_signatario_nome', 'Simone Brandão'),
+('termo_signatario_cargo', 'Interlocutora da Responsabilidade Social e Cultura SESI'),
+('termo_numero_inicial', '1');
+
+-- ---------------------------------------------------------
 -- Auditoria (RF020, RN030, RN034, RNF008)
 -- ---------------------------------------------------------
 CREATE TABLE auditoria (

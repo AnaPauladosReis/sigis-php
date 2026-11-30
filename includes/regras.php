@@ -14,15 +14,20 @@ function calcular_vidas(array $itens) {
     return round($total, 1);
 }
 
-/** Proximo numero de termo no padrao oficial "NNN/AAAA"; a sequencia reinicia a cada ano. */
-function proximo_numero_termo(array $numerosExistentes, $ano) {
+/**
+ * Proximo numero de termo no padrao oficial "NNN/AAAA"; a sequencia reinicia
+ * a cada ano. $inicio (configuracao "termo_numero_inicial", tarefa 8.1) so
+ * se aplica quando ainda nao ha nenhum termo emitido naquele ano.
+ */
+function proximo_numero_termo(array $numerosExistentes, $ano, $inicio = 1) {
     $ultimo = 0;
     foreach ($numerosExistentes as $numero) {
         if (preg_match('#^(\d+)/' . preg_quote((string)$ano, '#') . '$#', $numero, $m)) {
             $ultimo = max($ultimo, (int)$m[1]);
         }
     }
-    return sprintf('%03d', $ultimo + 1) . '/' . $ano;
+    $proximo = $ultimo > 0 ? $ultimo + 1 : max(1, (int)$inicio);
+    return sprintf('%03d', $proximo) . '/' . $ano;
 }
 
 /** Valida CNPJ pelo formato (14 digitos, nao repetidos) e pelos digitos verificadores. */
