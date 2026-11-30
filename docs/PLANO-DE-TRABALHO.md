@@ -38,7 +38,8 @@ e marque a tarefa como concluída no plano.
 ```bash
 cp .env.example .env
 docker compose up -d --build        # app em http://localhost:8080
-# login de demonstração: admin@gersc.org.br / gersc123
+docker compose exec app php scripts/criar_admin.php "Nome" email@exemplo.com  # cria o 1o admin (tarefa 10.2)
+# ou defina SEED_TESTE=1 no .env antes de subir p/ ja ter admin@gersc.org.br / gersc123
 docker compose down -v              # apaga o banco para recomeçar do zero
 ```
 
@@ -400,7 +401,7 @@ Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($
 - Documentar o processo real de deploy (hPanel → Avançado → Git, branch `main`, SSL automático, credenciais em `config/db.local.php` não versionado).
 - Backup diário: `mysqldump` + cópia de `uploads/`, com retenção de 7 dias (script em `scripts/backup.sh`), agendado pelo **Cron Jobs do hPanel** (não há crontab de sistema em shared hosting) — requer acesso SSH da conta Hostinger, que só a Ana pode confirmar/configurar.
 
-### [ ] 10.2 Primeiro acesso seguro
+### [x] 10.2 Primeiro acesso seguro
 Remover o usuário `admin@gersc.org.br / gersc123` do `schema.sql` de produção: criar o primeiro administrador por script (`scripts/criar_admin.php`) com `trocar_senha = 1`. Manter o usuário de demonstração só no seed de teste.
 
 ### [ ] 10.3 Documentação
