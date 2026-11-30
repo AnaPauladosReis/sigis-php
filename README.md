@@ -148,13 +148,35 @@ Por não ter etapa de build nem dependências externas, a publicação em hosped
 
 | Arquivo | Uso |
 |---|---|
-| `database/schema.sql` | Estrutura completa e carga inicial: usuário administrador, grupos de impacto, projetos, os 87 itens reais da planilha de controle de doações e instituições de exemplo |
-| `database/seed_dados_teste.sql` | Dados de teste opcionais (entradas e doações de exemplo) |
+| `database/schema.sql` | Estrutura completa e carga inicial: grupos de impacto, projetos, os 87 itens reais da planilha de controle de doações e instituições de exemplo — **sem nenhum usuário** (ver "Primeiro acesso" acima) |
+| `database/seed_dados_teste.sql` | Dados de teste opcionais, incluindo o usuário de demonstração (entradas e doações de exemplo) |
 | `database/import_instituicoes_nn_2026.sql` | Importa as instituições reais da planilha "Controle de doações Norte Nordeste 2026" |
 | `database/migrate_itens_grupos_nn_2026.sql` | Migração para levar um banco criado com o schema antigo ao estado atual (não é necessária em instalações novas) |
 | `database/migrations/` | Alterações incrementais de schema para bancos já existentes (ver `database/migrations/README.md`) |
 
 O diagrama entidade-relacionamento está em [`docs/erd/erd.png`](docs/erd/erd.png) (também em [PDF](docs/erd/erd.pdf)).
+
+## Produção
+
+A instância de referência roda em **hospedagem compartilhada** (sem Docker, sem VPS — decisão registrada em `docs/PLANO-DE-TRABALHO.md`, tarefa 10.1): deploy automático a cada `git push` em `main` (painel da hospedagem → Git, publicando em `public_html`), banco MySQL do próprio plano, credenciais em `config/db.local.php` (não versionado) e HTTPS emitido automaticamente pela hospedagem. Detalhes completos em [`docs/documentacao-tecnica.md`](docs/documentacao-tecnica.md#produção-tarefa-101).
+
+Ao publicar código que muda o schema (qualquer arquivo novo em `database/migrations/`), aplique a migration correspondente no banco de produção **antes ou logo depois do deploy** — o deploy só copia os arquivos `.php`, nunca altera o banco.
+
+### Backup e restauração
+
+`scripts/backup.sh [diretório_destino]` gera um dump do banco (`mysqldump`, comprimido) e um `.tar.gz` de `uploads/`, com retenção de 7 dias (apaga backups com mais de 7 dias no mesmo diretório). Lê as credenciais de `config/db.local.php` se existir, senão das variáveis de ambiente `DB_HOST`/`DB_NAME`/`DB_USER`/`DB_PASS`.
+
+Em produção (shared hosting), agende pelo painel em **Avançado → Cron Jobs** (não há `crontab` de sistema) — exige SSH habilitado na conta. Até agendar, rode manualmente de vez em quando.
+
+Para restaurar:
+
+```bash
+# banco de dados
+gunzip < backups/sigis_AAAA-MM-DD_HHMMSS.sql.gz | mysql -u root -p sigis
+
+# uploads (evidências)
+tar -xzf backups/uploads_AAAA-MM-DD_HHMMSS.tar.gz -C .
+```
 
 ## Arquitetura
 
@@ -194,6 +216,7 @@ uploads/        Evidências enviadas pelos usuários
 
 - [Plano de trabalho até a banca final](docs/PLANO-DE-TRABALHO.md)
 - [Documentação técnica](docs/documentacao-tecnica.md) — contexto, arquitetura, modelo de dados, infraestrutura e telas
+- [Manual do usuário](docs/manual-usuario.md) — passo a passo de cada tela, por perfil
 - [Registro dos testes](docs/testes.md)
 - [Capturas de tela](docs/screenshots/)
 - [Diagrama ER](docs/erd/erd.pdf)

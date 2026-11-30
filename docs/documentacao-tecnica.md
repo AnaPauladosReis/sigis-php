@@ -47,46 +47,104 @@ Autenticação é baseada em sessão PHP (`$_SESSION['user_id']`), verificada pe
 - Senhas armazenadas com hash (`password_hash`/bcrypt).
 - Acesso ao banco via PDO com `ATTR_EMULATE_PREPARES => false` (queries parametrizadas de verdade, mitigando SQL injection).
 - Saída HTML escapada via helper `e()` (`htmlspecialchars`), mitigando XSS.
+- Proteção CSRF em todos os formulários (`csrf_field()` gera o token, `csrf_check()` valida no POST).
+- Bloqueio temporário de login após tentativas seguidas com a mesma combinação e-mail/IP (`login_tentativas`, RNF002).
 - Upload de evidências valida `mime_content_type` contra uma lista branca de formatos de imagem antes de mover o arquivo.
 - `.htaccess` bloqueia execução de PHP dentro de `uploads/` (evita upload de shell disfarçado de imagem sendo executado pelo servidor).
 
+### Por que PHP procedural, e não React + Node
+
+Decisão de arquitetura deliberada, não uma limitação técnica. Critérios:
+
+- **Porte do projeto**: uma única desenvolvedora, cerca de 30 telas, sem necessidade de API pública nem de app mobile nativo — uma SPA com API separada adicionaria uma camada de indireção (serialização JSON, estado no cliente, build step) sem benefício correspondente.
+- **Hospedagem**: o público-alvo (GERSC e organizações similares) tipicamente usa hospedagem compartilhada, sem acesso a Node.js em produção nem orçamento para uma VPS dedicada. PHP procedural roda em qualquer hospedagem compartilhada com PHP, sem build nem processo Node persistente.
+- **Manutenibilidade por quem não é especialista**: a lógica de cada tela fica visível e sequencial no próprio arquivo (sem contexto de API + componente + estado espalhado em 3 camadas), o que importa num projeto que pode ser mantido no futuro por alguém da própria organização, não necessariamente um dev React/Node sênior.
+- **Sem build, sem dependências de terceiros em produção**: `git push` já é o deploy (ver seção "Produção" abaixo). Um front-end separado exigiria um pipeline de build e hospedagem própria (ou de arquivos estáticos), multiplicando a superfície de infraestrutura para um ganho de UX que este domínio (telas de formulário e tabela, baixa interatividade) não demanda.
+
+O custo reconhecido dessa escolha: navegação com reload de página completo (sem SPA), e toda regra de autorização precisa ser checada em cada arquivo `.php` individualmente (mitigado por `require_perfil()` centralizando a checagem, mas ainda é por arquivo, não por rota declarativa).
+
+### Perfis e permissões
+
+Três perfis (`usuarios.perfil`): **Administrador**, **Gestor**, **Colaborador**. A matriz vem de `permissoes_matriz()` em `includes/regras.php` e é aplicada por `require_perfil($acao)` no topo de cada página restrita; uma ação que não está na matriz libera qualquer perfil logado (ex.: dashboard, relatórios, consultas).
+
+| Ação da matriz | Telas cobertas | Administrador | Gestor | Colaborador |
+|---|---|:---:|:---:|:---:|
+| `operacoes` | Entradas de Materiais, Produção Social, lançar Evidências | ✅ | ❌ | ✅ |
+| `cadastros` | Projetos Sociais, Instituições Beneficiadas, Origens das Entradas | ✅ | ❌ | ✅ |
+| `itens` | Grupos de Impacto & Itens, ajuste/mínimo de Estoque | ✅ | ❌ | ❌ |
+| `doacoes` | Direcionamento de Doações, Histórico (incl. cancelar) | ✅ | ❌ | ❌ |
+| `admin` | Usuários, Auditoria | ✅ | ❌ | ❌ |
+| *(fora da matriz)* | Dashboard, Estoque (consulta), Evidências (consulta), Termo, Relatórios, Movimentações, Busca, Meu Perfil | ✅ | ✅ | ✅ |
+
+Testada em `tests/run.php` (seção "Matriz de permissões por perfil", tarefa 3.1/9.2).
+
 ## 3. Modelo de dados
 
-Diagrama entidade-relacionamento completo (notação pé-de-galinha):
+Diagrama entidade-relacionamento completo (notação pé-de-galinha), com as 16 tabelas atuais:
 
 ![Diagrama ER do SIGIS](erd/erd.png)
 
-Editável no Lucidchart: **https://lucid.app/lucidchart/26fc2c9b-b127-4077-a1dd-d0a862714a0c/edit** — versão em PDF disponível em [`erd/erd.pdf`](erd/erd.pdf).
+Editável no Lucidchart: **https://lucid.app/lucidchart/c39b2c15-8610-446b-8cff-66adbfe04ca0/edit** — versão em PDF disponível em [`erd/erd.pdf`](erd/erd.pdf).
+
+> O diagrama acima (`c39b2c15-...`) substitui a versão anterior (`26fc2c9b-...`, de 2026-09-06, que não tinha `login_tentativas`, `origens`, `movimentacoes` nem `auditoria`) — atualizado em 2026-11-30 (tarefa 10.3).
 
 ### Tabelas principais
 
+16 tabelas ao todo. Atualizado em 2026-11-30 (tarefa 10.3) para refletir as fases 1-9 — ver `database/migrations/` para o histórico incremental de cada uma.
+
 | Tabela | Propósito |
 |---|---|
-| `usuarios` | Login e autoria de registros (quem lançou cada operação) |
-| `grupos_impacto` | Categorias de material (Têxteis, Plásticos, Móveis e Madeira, Eletrônicos) |
-| `itens` | Itens de material dentro de um grupo, com peso unitário e multiplicador de impacto |
+| `usuarios` | Login (e-mail/senha com hash), perfil (`Administrador`/`Gestor`/`Colaborador`), ativação e flag de troca de senha obrigatória |
+| `login_tentativas` | Tentativas de login por e-mail/IP, para bloqueio temporário após falhas seguidas (RNF002) |
+| `grupos_impacto` | Categorias de material (têxteis, plásticos, móveis, eletrônicos, alimentos, higiene, limpeza, material escolar etc.) |
+| `itens` | Itens de material dentro de um grupo, com unidade, peso unitário, multiplicador de impacto e projeto associado |
 | `projetos` | Projetos sociais mantidos pela organização |
 | `instituicoes` | Instituições beneficiadas pelas doações |
-| `estoque` | Saldo atual de cada item (1:1 com `itens`) |
-| `entradas` | Registro de entrada de materiais (doação recebida) |
-| `producoes` | Registro de produção: consome um item de estoque e gera um produto |
-| `doacoes` / `doacao_itens` | Cabeçalho de doação + itens doados (relação 1:N) |
-| `termos` | Termo de doação formal, vinculado 1:1 a uma doação |
-| `evidencias` | Fotos/comprovantes vinculados a uma instituição |
+| `origens` | Origem de uma entrada de material (indústria, campanha, doação espontânea etc.), cadastro próprio desde a tarefa 4.6 |
+| `estoque` | Saldo atual de cada item (1:1 com `itens`), com estoque mínimo opcional |
+| `entradas` | Registro de entrada de materiais, sempre vinculado a um projeto e a uma origem |
+| `producoes` | Produção social: consome um item do estoque e gera outro item já cadastrado, mais resíduo reaproveitado |
+| `movimentacoes` | Histórico unificado de toda movimentação de estoque (entrada, produção, doação, ajuste), com saldo resultante após cada uma |
+| `doacoes` / `doacao_itens` | Cabeçalho da doação + itens doados (1:N), cada item com seu próprio projeto e vidas impactadas |
+| `termos` | Termo de doação formal, vinculado 1:1 a uma doação, numerado `NNN/AAAA` |
+| `evidencias` | Fotos/documentos vinculados a uma instituição e, opcionalmente, a uma doação específica |
+| `auditoria` | Log de criação/edição/exclusão em qualquer entidade, com estado antes/depois em JSON (RF020) |
 
 ### Relacionamentos-chave
 
-- `itens.grupo_id → grupos_impacto.id`
+- `itens.grupo_id → grupos_impacto.id`, `itens.projeto_id → projetos.id`
 - `estoque.item_id → itens.id` (1:1 — um saldo por item)
-- `entradas.item_id → itens.id`, `entradas.projeto_id → projetos.id`
-- `producoes.item_consumido_id → itens.id`, `producoes.projeto_id → projetos.id`
+- `entradas.item_id → itens.id`, `entradas.projeto_id → projetos.id`, `entradas.origem_id → origens.id`
+- `producoes.item_consumido_id → itens.id`, `producoes.item_gerado_id → itens.id`, `producoes.projeto_id → projetos.id`
+- `movimentacoes.item_id → itens.id`, `movimentacoes.usuario_id → usuarios.id` (`ref_tipo`/`ref_id` apontam de volta para a entrada/produção/doação de origem, sem FK física — ver próxima seção)
 - `doacoes.instituicao_id → instituicoes.id`, `doacoes.projeto_id → projetos.id`
-- `doacao_itens.doacao_id → doacoes.id`, `doacao_itens.item_id → itens.id`
+- `doacao_itens.doacao_id → doacoes.id`, `doacao_itens.item_id → itens.id`, `doacao_itens.projeto_id → projetos.id`
 - `termos.doacao_id → doacoes.id` (1:1)
-- `evidencias.instituicao_id → instituicoes.id`
+- `evidencias.instituicao_id → instituicoes.id`, `evidencias.doacao_id → doacoes.id` (opcional), `evidencias.enviado_por → usuarios.id`
+- `auditoria.usuario_id → usuarios.id`
 - Todas as tabelas de operação (`entradas`, `producoes`, `doacoes`) têm `criado_por → usuarios.id` para rastreabilidade de quem lançou o registro.
 
 O **multiplicador de impacto** em `itens` é o mecanismo central de cálculo de indicadores: cada quantidade movimentada (entrada, produção, doação) é ponderada por esse valor para chegar a métricas como "peso equivalente de impacto social".
+
+### Fluxo de estoque e histórico de movimentações
+
+Toda alteração de saldo passa por uma única função, `estoque_movimentar()` (`includes/estoque.php`), chamada a partir de cada tela de operação — nunca um `UPDATE estoque` direto:
+
+```
+entradas_salvar.php     → estoque_movimentar(..., +quantidade, 'entrada')
+producao_salvar.php     → estoque_movimentar(..., -qtd_consumida,   'producao_consumo')
+                         → estoque_movimentar(..., +qtd_gerada,     'producao_gerado')
+doacoes.php (confirmar) → estoque_movimentar(..., -quantidade, 'doacao')
+doacoes_cancelar.php    → estoque_movimentar(..., +quantidade, 'ajuste', 'doacao_cancelada')
+estoque_ajustar.php     → estoque_movimentar(..., ±delta,      'ajuste')
+```
+
+Garantias da função:
+
+- **Saldo nunca fica negativo** (RN015): o `UPDATE` checa `saldo + delta >= 0` na própria query (`WHERE saldo + ? >= 0`), não numa leitura anterior — evita a corrida entre ler o saldo e gravar o nono, caso duas operações concorrentes mexam no mesmo item. Se a condição falhar, `rowCount() === 0` e a função lança `RuntimeException`, revertida pela transação da tela chamadora.
+- **Toda movimentação é logada em `movimentacoes`**, com o `saldo_apos` (saldo já atualizado) e o usuário autor — histórico completo e auditável, não só o saldo final.
+- **Tipos usados**: `entrada`, `producao_consumo`, `producao_gerado`, `doacao`, `ajuste` (este último cobre tanto ajustes manuais quanto reversões, como o cancelamento de uma doação).
+- Testada em `tests/run.php` ("Integração: saldo de estoque nunca fica negativo").
 
 ## 4. Infraestrutura (Docker)
 
@@ -158,6 +216,30 @@ Fluxo em 3 passos (wizard): escolha da instituição, seleção de itens/quantid
 
 ![Evidências & Relatórios](screenshots/evidencias.jpg)
 ![Modal Nova Evidência](screenshots/evidencias_modal.jpg)
+![Relatório gerencial — Projetos Sociais](screenshots/relatorio_projetos.jpg)
+
+### Origens das Entradas (tarefa 4.6)
+
+![Origens das Entradas](screenshots/origens.jpg)
+
+### Histórico de Doações (tarefa 5.4)
+
+![Histórico de Doações](screenshots/doacoes_historico.jpg)
+
+### Histórico de Movimentações (tarefa 5.4)
+
+![Histórico de Movimentações](screenshots/movimentacoes.jpg)
+
+### Busca global (tarefa 7.5)
+
+![Busca em SIGIS](screenshots/busca.jpg)
+
+### Usuários (tarefa 3.2) e Auditoria (tarefa 6.1)
+
+Telas restritas ao perfil Administrador (`require_perfil('admin')`).
+
+![Usuários](screenshots/usuarios.jpg)
+![Auditoria](screenshots/auditoria.jpg)
 
 ## 6. Primeiro acesso e login de demonstração (tarefa 10.2)
 
