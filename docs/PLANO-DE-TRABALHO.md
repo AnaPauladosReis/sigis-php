@@ -396,8 +396,9 @@ Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($
 ## Fase 10 — Implantação e entregáveis (P1)
 
 ### [ ] 10.1 Ambiente de produção
-- `docker-compose.prod.yml`: banco sem porta exposta, `restart: unless-stopped`, Nginx como proxy reverso com HTTPS (Let's Encrypt) — conforme a infraestrutura sugerida no documento (VPS Linux + Docker + Nginx).
-- Backup diário: `mysqldump` + cópia de `uploads/`, com retenção de 7 dias (script em `scripts/backup.sh` + cron).
+⚠️ Decisão da Ana (#7) resolvida em 2026-11-30: a hospedagem definitiva para a banca é a **Hostinger shared hosting** já em produção (`sigis.ninhareis.com.br`, deploy automático via Git para `public_html`), não uma VPS própria. A tarefa muda de escopo — sem Docker/Nginx/VPS nesse ambiente:
+- Documentar o processo real de deploy (hPanel → Avançado → Git, branch `main`, SSL automático, credenciais em `config/db.local.php` não versionado).
+- Backup diário: `mysqldump` + cópia de `uploads/`, com retenção de 7 dias (script em `scripts/backup.sh`), agendado pelo **Cron Jobs do hPanel** (não há crontab de sistema em shared hosting) — requer acesso SSH da conta Hostinger, que só a Ana pode confirmar/configurar.
 
 ### [ ] 10.2 Primeiro acesso seguro
 Remover o usuário `admin@gersc.org.br / gersc123` do `schema.sql` de produção: criar o primeiro administrador por script (`scripts/criar_admin.php`) com `trocar_senha = 1`. Manter o usuário de demonstração só no seed de teste.
@@ -422,7 +423,7 @@ Checklist de aceitação com os critérios do documento: controle dos projetos �
 | 4 | Evidência obrigatória: bloquear ou só sinalizar doações sem evidência? | 5.3 |
 | 5 | Numeração do termo `NNN/AAAA` reiniciando a cada ano: confirmar com a GERSC | 7.1 / 8.1 |
 | 6 | Pesos unitários que faltam na planilha (para "toneladas reutilizadas") | 7.4 |
-| 7 | Onde hospedar (VPS própria, do SESI, outra) | 10.1 |
+| 7 | ~~Onde hospedar (VPS própria, do SESI, outra)~~ — **resolvida em 2026-11-30: Hostinger shared hosting (já em produção)** | 10.1 |
 
 ## 4. Ordem sugerida de execução
 
