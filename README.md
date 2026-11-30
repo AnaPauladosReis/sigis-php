@@ -1,27 +1,54 @@
 # SIGIS
 
-**SIGIS** (Sistema Integrado de Gestão de Impacto Social, Produção Social e Doações) é uma aplicação web para organizações sociais gerenciarem todo o ciclo de reaproveitamento de materiais: da entrada de doações até a produção e o direcionamento final para instituições beneficiadas.
+**SIGIS** (Sistema Integrado de Gestão de Impacto Social, Produção Social e Doações) é uma aplicação web para organizações sociais gerenciarem todo o ciclo de reaproveitamento de materiais: da entrada de doações até a produção e o direcionamento final para instituições beneficiadas, com emissão de termo de doação e registro de evidências.
+
+```
+Entrada de material → Estoque → Produção Social → Doação → Termo + Evidências
+```
+
+Projeto desenvolvido como Trabalho de Conclusão de Curso do curso de Análise e Desenvolvimento de Sistemas do **UniSENAI**, para a **GERSC**.
+
+![Dashboard do SIGIS](docs/screenshots/dashboard.jpg)
 
 ## Funcionalidades
 
-- **Projetos Sociais** — cadastro dos projetos mantidos pela organização.
-- **Grupos de Impacto & Itens** — categorias de materiais (têxteis, plásticos, móveis, eletrônicos etc.) e seus itens, com peso unitário e multiplicador de impacto.
-- **Instituições Beneficiadas** — cadastro das instituições que recebem doações.
-- **Entradas de Materiais** — registro de materiais recebidos.
-- **Estoque** — controle de quantidades disponíveis por item.
-- **Produção Social** — registro de itens produzidos a partir do material recebido.
-- **Direcionamento de Doações** — vínculo entre produção e instituições beneficiadas.
-- **Termo de Doação** — geração do documento formal de doação.
-- **Evidências & Relatórios** — upload de fotos/comprovantes e exportação de relatórios.
-- **Dashboard** administrativo com visão geral dos indicadores.
+**Cadastros**
+- **Projetos Sociais** — cadastro, edição e exclusão dos projetos mantidos pela organização, vinculados a um grupo de impacto.
+- **Grupos de Impacto & Itens** — categorias de materiais (têxteis, plásticos, móveis, eletrônicos, alimentos, higiene, limpeza, material escolar etc.) e seus itens, com unidade, peso unitário, multiplicador de impacto e projeto associado.
+- **Instituições Beneficiadas** — cadastro, edição e exclusão (bloqueada quando há doações ou evidências vinculadas), com CNPJ, razão social, responsável e indicação de acolhimento.
+- **Origens das Entradas** — de onde vêm os materiais recebidos (indústria, campanha, doação espontânea etc.).
 
-Stack: PHP puro (sem framework) + MySQL, front-end com Bootstrap 5.
+**Operações**
+- **Entradas de Materiais** — registro de materiais recebidos, sempre vinculado a um projeto, que alimenta o estoque.
+- **Estoque** — saldo atual por item, com estoque mínimo e histórico de movimentações/ajustes.
+- **Produção Social** — registro do material consumido, do produto gerado e do resíduo reaproveitado.
+- **Direcionamento de Doações** — fluxo em etapas (instituição → itens → confirmação) que baixa o estoque, calcula as vidas impactadas e gera o termo automaticamente.
+- **Histórico de Doações** — lista das doações realizadas, com cancelamento de doações lançadas por engano: os itens voltam ao estoque e o termo é removido.
+
+**Documentos**
+- **Termo de Doação** — documento formal pronto para impressão, numerado no padrão `NNN/AAAA` (a sequência reinicia a cada ano).
+- **Evidências & Relatórios** — upload de fotos vinculadas a instituições e exportação/visualização de relatórios: projetos, instituições, entradas, produção, doações e vidas impactadas, com filtro por período.
+
+**Administração**
+- **Usuários** — cadastro por um Administrador, com senha temporária gerada automaticamente e troca obrigatória no primeiro acesso; perfis **Administrador**, **Gestor** e **Colaborador**, cada um com um recorte diferente de telas liberadas.
+- **Auditoria** — log de quem criou, editou ou excluiu o quê, com data e valores antes/depois.
+
+**Painel**
+- **Dashboard** com os indicadores de impacto (peso reaproveitado, vidas impactadas, produção por projeto) e filtro por período, mais busca global na barra superior.
+
+## Tecnologias
+
+- PHP 8 procedural, sem framework e sem Composer
+- MySQL 8 (acesso via PDO com *prepared statements*)
+- Bootstrap 5 e Bootstrap Icons (via CDN), fontes Google Fonts
+- Docker / Docker Compose para o ambiente local
+- Playwright (Node) para os testes E2E — só em desenvolvimento, não faz parte do runtime da aplicação
 
 ## Rodando com Docker (recomendado)
 
 Pré-requisitos: [Docker](https://docs.docker.com/get-docker/) e o plugin Docker Compose.
 
-1. Copie o arquivo de variáveis de ambiente:
+1. Copie o arquivo de variáveis de ambiente e preencha os valores:
 
    ```bash
    cp .env.example .env
@@ -46,6 +73,8 @@ Pré-requisitos: [Docker](https://docs.docker.com/get-docker/) e o plugin Docker
    |---|---|
    | `admin@gersc.org.br` | `gersc123` |
 
+   > Troque essa senha antes de usar o sistema com dados reais.
+
 4. Para parar os containers:
 
    ```bash
@@ -68,36 +97,98 @@ Pré-requisitos: [Docker](https://docs.docker.com/get-docker/) e o plugin Docker
 | `DB_ROOT_PASS` | Senha do usuário `root` do MySQL | **obrigatória**, sem padrão |
 | `SEED_TESTE` | `1` para incluir instituições/doações fictícias de teste | `0` |
 
-`DB_PASS` e `DB_ROOT_PASS` não têm mais valor padrão: sem um `.env` preenchido, `docker compose up` falha com uma mensagem pedindo para defini-las. Edite os valores de exemplo do `.env.example` antes de rodar.
+`DB_PASS` e `DB_ROOT_PASS` não têm valor padrão: sem um `.env` preenchido, `docker compose up` falha com uma mensagem pedindo para defini-las. Edite os valores de exemplo do `.env.example` antes de rodar.
 
 O MySQL não expõe mais a porta `3306` no host — a aplicação acessa o banco pela rede interna do Docker. Se precisar acessar de fora (ex.: um cliente MySQL local), crie um `docker-compose.override.yml` (não versionado) só com essa porta.
 
-Os uploads de evidências ficam persistidos em `./uploads`, montado como volume no container `app` — arquivos enviados sobrevivem a rebuilds.
+Os uploads de evidências ficam persistidos em `./uploads`, montado como volume no container `app` — arquivos enviados sobrevivem a rebuilds. O arquivo `database/mysql-charset.cnf` é montado no container do banco para garantir UTF-8 na importação do schema (evita acentuação corrompida).
 
 ## Rodando sem Docker
 
-Requisitos: PHP 8+ com extensão `pdo_mysql`, servidor Apache/Nginx e MySQL 8+.
+Requisitos: PHP 8+ com extensão `pdo_mysql`, servidor Apache (ou Nginx) e MySQL 8+.
 
 1. Crie o banco, importe o schema e as instituições reais:
 
    ```bash
-   mysql -u root -p < database/schema.sql
-   mysql -u root -p sigis < database/import_instituicoes_nn_2026.sql
+   mysql --default-character-set=utf8mb4 -u root -p < database/schema.sql
+   mysql --default-character-set=utf8mb4 -u root -p sigis < database/import_instituicoes_nn_2026.sql
    ```
 
    Para incluir dados fictícios de teste, rode também `database/seed_dados_teste.sql`.
 
-2. Configure as credenciais em `config/db.php` (ou exporte as variáveis de ambiente `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, que têm prioridade sobre os valores padrão do arquivo).
+2. Configure as credenciais de uma destas formas (em ordem de prioridade):
+   - **`config/db.local.php`** — copie `config/db.local.php.example` para `config/db.local.php` e preencha. Esse arquivo não é versionado e é a opção indicada para hospedagens compartilhadas, onde as variáveis de ambiente não chegam ao PHP.
+   - **Variáveis de ambiente** `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`.
+   - Valores padrão de `config/db.php` (`localhost`, `sigis`, `root`, sem senha).
 
-3. Aponte o document root do seu servidor web para a raiz do projeto.
+3. Aponte o document root do servidor web para a raiz do projeto. Os arquivos `.htaccess` de `config/` e `uploads/` precisam ser respeitados pelo Apache (`AllowOverride`).
+
+Por não ter etapa de build nem dependências externas, a publicação em hospedagem compartilhada é feita copiando os arquivos por FTP e importando o schema pelo phpMyAdmin.
+
+## Testes
+
+- **Unitários e de integração** (`tests/run.php`, PHP puro): `php tests/run.php` — cobre regras de negócio (cálculo de vidas, numeração do termo, validação de CNPJ, matriz de permissões) e um teste de integração do estoque contra um banco descartável.
+- **E2E** (`tests/e2e/`, Playwright/Node — só em desenvolvimento): ver `tests/e2e/README.md`, cobre os 6 cenários principais do fluxo (entrada, produção, doação, cálculo das vidas, termo e dashboard).
+- **CI**: `.github/workflows/ci.yml` roda `php -l` em todos os `.php` e os testes unitários/integração a cada push/PR.
+- Resultados e histórico em [`docs/testes.md`](docs/testes.md).
+
+## Banco de dados
+
+| Arquivo | Uso |
+|---|---|
+| `database/schema.sql` | Estrutura completa e carga inicial: usuário administrador, grupos de impacto, projetos, os 87 itens reais da planilha de controle de doações e instituições de exemplo |
+| `database/seed_dados_teste.sql` | Dados de teste opcionais (entradas e doações de exemplo) |
+| `database/import_instituicoes_nn_2026.sql` | Importa as instituições reais da planilha "Controle de doações Norte Nordeste 2026" |
+| `database/migrate_itens_grupos_nn_2026.sql` | Migração para levar um banco criado com o schema antigo ao estado atual (não é necessária em instalações novas) |
+| `database/migrations/` | Alterações incrementais de schema para bancos já existentes (ver `database/migrations/README.md`) |
+
+O diagrama entidade-relacionamento está em [`docs/erd/erd.png`](docs/erd/erd.png) (também em [PDF](docs/erd/erd.pdf)).
+
+## Arquitetura
+
+O código é **PHP procedural, de propósito**: a lógica de cada tela fica visível no próprio arquivo, a publicação dispensa Composer e ferramentas de build, e não há dependências de terceiros no servidor. É uma escolha proporcional ao porte do projeto (uma desenvolvedora).
+
+Cada módulo segue o padrão de dois arquivos:
+
+- `X.php` — tela de listagem e formulário (GET), renderiza o HTML.
+- `X_salvar.php` — endpoint de gravação (POST): valida, grava no banco e redireciona com uma mensagem *flash*.
+
+Operações que mexem no estoque (entrada, produção, doação e cancelamento de doação) rodam dentro de transação.
+
+### Segurança
+
+- Senhas com hash bcrypt (`password_hash` / `password_verify`) e autenticação por sessão (`require_login()` no topo de cada página).
+- Controle de acesso por perfil (`require_perfil()` / `pode()`), com matriz de permissões testada em `tests/run.php`.
+- Proteção CSRF em todos os formulários (`csrf_field()` / `csrf_check()`).
+- PDO com `ATTR_EMULATE_PREPARES => false` e consultas parametrizadas contra SQL injection.
+- Saída HTML escapada pelo helper `e()` contra XSS.
+- Upload de evidências restrito a imagens (JPEG, PNG, WebP, GIF), verificado por `mime_content_type`.
+- `.htaccess` bloqueia a execução de PHP em `uploads/` e o acesso direto a `config/`.
 
 ## Estrutura do projeto
 
 ```
-config/         Configuração de conexão com o banco (config/db.php)
-database/       Schema SQL (database/schema.sql)
-includes/       Bootstrap, funções utilitárias e layout compartilhado
-assets/         CSS
-uploads/        Arquivos enviados (evidências)
+assets/         CSS e imagens (logo, favicon)
+config/         Conexão com o banco (db.php) e exemplo de override local
+database/       Schema, seed de testes, importação e migração
+docs/           Documentação técnica, diagrama ER e capturas de tela
+includes/       bootstrap.php (sessão + conexão), functions.php (helpers) e layout compartilhado
+tests/          Testes unitários/integração (PHP) e E2E (Playwright)
+uploads/        Evidências enviadas pelos usuários
 *.php           Uma página por funcionalidade (dashboard, projetos, estoque, doacoes...)
 ```
+
+## Documentação
+
+- [Plano de trabalho até a banca final](docs/PLANO-DE-TRABALHO.md)
+- [Documentação técnica](docs/documentacao-tecnica.md) — contexto, arquitetura, modelo de dados, infraestrutura e telas
+- [Registro dos testes](docs/testes.md)
+- [Capturas de tela](docs/screenshots/)
+- [Diagrama ER](docs/erd/erd.pdf)
+
+## Limitações conhecidas
+
+- Bootstrap, ícones e fontes são carregados por CDN: sem acesso à internet o sistema abre sem estilo.
+- Configurações do sistema (dados do termo, numeração) ainda estão fixas em código, não numa tela de administração (Fase 8 do plano de trabalho).
+- Trocas solidárias (RF027) ainda não implementadas (Fase 8).
+- Implantação em ambiente de produção definitivo, com backup automatizado e primeiro acesso seguro, ainda pendente (Fase 10).
