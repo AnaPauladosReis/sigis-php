@@ -23,9 +23,10 @@ CREATE TABLE usuarios (
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- senha: gersc123
-INSERT INTO usuarios (nome, email, senha_hash, perfil) VALUES
-('Administrador GERSC', 'admin@gersc.org.br', '$2b$10$7rUgaHesmfHwsVdCbHc28.IsPv2BCkcco4N7koVrWhuE8ZbjFEiRe', 'Administrador');
+-- Nenhum usuario e criado aqui de proposito (tarefa 10.2): producao nao deve
+-- ter uma senha padrao conhecida. O primeiro administrador e criado com
+-- scripts/criar_admin.php (fora do navegador); o usuario de demonstracao
+-- so existe quando SEED_TESTE=1 (ver database/seed_dados_teste.sql).
 
 -- Tentativas de login, para bloqueio temporario apos falhas seguidas (RNF002).
 CREATE TABLE login_tentativas (

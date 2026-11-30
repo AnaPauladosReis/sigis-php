@@ -67,13 +67,19 @@ Pré-requisitos: [Docker](https://docs.docker.com/get-docker/) e o plugin Docker
      incluir também 4 instituições fictícias e algumas doações de exemplo (útil
      para testar sem dados reais), defina `SEED_TESTE=1` no `.env` antes de subir.
 
-3. Acesse **http://localhost:8080** e faça login com o usuário de demonstração:
+3. Acesse **http://localhost:8080**. Por padrão o banco não tem nenhum usuário (produção não deve ter uma senha padrão conhecida — tarefa 10.2), então crie o primeiro administrador:
+
+   ```bash
+   docker compose exec app php scripts/criar_admin.php "Seu Nome" seu-email@exemplo.com
+   ```
+
+   A senha temporária aparece na saída do comando; será exigida a troca no primeiro login.
+
+   Se você subiu com `SEED_TESTE=1` (passo anterior), já existe um usuário de demonstração pronto, sem precisar rodar o comando acima:
 
    | Email | Senha |
    |---|---|
    | `admin@gersc.org.br` | `gersc123` |
-
-   > Troque essa senha antes de usar o sistema com dados reais.
 
 4. Para parar os containers:
 
@@ -123,7 +129,13 @@ Requisitos: PHP 8+ com extensão `pdo_mysql`, servidor Apache (ou Nginx) e MySQL
 
 3. Aponte o document root do servidor web para a raiz do projeto. Os arquivos `.htaccess` de `config/` e `uploads/` precisam ser respeitados pelo Apache (`AllowOverride`).
 
-Por não ter etapa de build nem dependências externas, a publicação em hospedagem compartilhada é feita copiando os arquivos por FTP e importando o schema pelo phpMyAdmin.
+4. Crie o primeiro administrador — o `schema.sql` não traz nenhum usuário por padrão:
+
+   ```bash
+   php scripts/criar_admin.php "Seu Nome" seu-email@exemplo.com
+   ```
+
+Por não ter etapa de build nem dependências externas, a publicação em hospedagem compartilhada é feita copiando os arquivos por FTP, importando o schema pelo phpMyAdmin e rodando o passo 4 acima por SSH (se disponível) ou localmente contra o banco remoto.
 
 ## Testes
 

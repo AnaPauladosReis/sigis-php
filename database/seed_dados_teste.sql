@@ -13,6 +13,16 @@
 USE sigis;
 
 -- ---------------------------------------------------------
+-- Usuario de demonstracao (tarefa 10.2): so existe com
+-- SEED_TESTE=1, nunca em producao (ver database/schema.sql e
+-- scripts/criar_admin.php). Assume-se id 1, usado como
+-- criado_por nas entradas/doacoes de teste abaixo.
+-- senha: gersc123
+-- ---------------------------------------------------------
+INSERT INTO usuarios (nome, email, senha_hash, perfil) VALUES
+('Administrador GERSC', 'admin@gersc.org.br', '$2b$10$7rUgaHesmfHwsVdCbHc28.IsPv2BCkcco4N7koVrWhuE8ZbjFEiRe', 'Administrador');
+
+-- ---------------------------------------------------------
 -- Instituicoes ficticias, usadas apenas pelas doacoes e
 -- evidencias de exemplo abaixo (nao sao instituicoes reais).
 -- ---------------------------------------------------------

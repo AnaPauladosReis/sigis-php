@@ -159,13 +159,17 @@ Fluxo em 3 passos (wizard): escolha da instituição, seleção de itens/quantid
 ![Evidências & Relatórios](screenshots/evidencias.jpg)
 ![Modal Nova Evidência](screenshots/evidencias_modal.jpg)
 
-## 6. Login de demonstração
+## 6. Primeiro acesso e login de demonstração (tarefa 10.2)
+
+Desde 2026-11-30, `database/schema.sql` não cria mais nenhum usuário por padrão — produção não deve ter uma senha padrão conhecida. O primeiro administrador é criado com `scripts/criar_admin.php "Nome" email@dominio`, que gera uma senha temporária (exigindo troca no primeiro acesso), igual ao fluxo da tela Usuários.
+
+Para desenvolvimento/demonstração, subir com `SEED_TESTE=1` cria um usuário de teste pronto (ver `database/seed_dados_teste.sql`):
 
 | Email | Senha |
 |---|---|
 | `admin@gersc.org.br` | `gersc123` |
 
-> Nota para a documentação acadêmica: este é um usuário seed criado pelo `schema.sql` para fins de demonstração/desenvolvimento — não deve ser usado em um ambiente de produção real sem troca de senha.
+> Esse usuário só existe com `SEED_TESTE=1` — nunca em produção.
 
 ## 7. Bug corrigido: acentuação exibida incorretamente
 
