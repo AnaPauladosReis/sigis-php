@@ -17,7 +17,7 @@ test('gera o termo com numero sequencial "NNN/AAAA" e os dados corretos da doaca
   expect(termoNumero).toBe(String(ultimoAntes + 1).padStart(3, '0') + '/' + ano);
 
   // a pagina do termo recem-gerado mostra a instituicao e o item corretos.
-  await expect(page.getByText('Creche Pequenos Passos')).toBeVisible();
+  await expect(page.locator('.termo-inst-nome')).toHaveText('Creche Pequenos Passos');
   const linhaItem = page.locator('.termo-table tbody tr', { hasText: 'Toalhas de Mesa' });
   await expect(linhaItem).toContainText('4');
 });

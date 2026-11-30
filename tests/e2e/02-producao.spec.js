@@ -23,7 +23,7 @@ test('registra uma producao social e atualiza consumo, geracao e residuo', async
   const itemConsumidoValor = await itemConsumidoOption.getAttribute('value');
   await modal.locator('select[name="item_consumido_id"]').selectOption(itemConsumidoValor);
   await modal.locator('input[name="qtd_consumida"]').fill('5');
-  await modal.locator('select[name="item_gerado_id"]').selectOption({ label: 'Naninhas (un)' });
+  await modal.locator('select[name="item_gerado_id"]').selectOption({ label: 'Naninhas' });
   await modal.locator('input[name="quantidade_gerada"]').fill('3');
   await modal.locator('input[name="residuo_kg"]').fill('1.5');
   await modal.locator('button[type="submit"]').click();

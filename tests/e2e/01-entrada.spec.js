@@ -12,7 +12,7 @@ test('registra uma entrada de material e atualiza o estoque', async ({ page }) =
   await page.locator('#modalOrigem select[name="categoria"]').selectOption('Outra');
   await page.locator('#modalOrigem button[type="submit"]').click();
   await expect(page.getByText('cadastrada com sucesso')).toBeVisible();
-  await expect(page.getByText('Origem Teste E2E')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Origem Teste E2E', exact: true })).toBeVisible();
 
   const origemOption = page.locator('select[name="origem_id"] option', { hasText: 'Origem Teste E2E' });
 

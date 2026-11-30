@@ -18,7 +18,7 @@ async function realizarDoacao(page, { instituicao, item, quantidade }) {
   await page.getByRole('button', { name: 'Continuar' }).click();
 
   await page.locator('#buscaItem').fill(item);
-  const linha = page.locator('#acordeaoItens tr[data-busca]', { hasText: item });
+  const linha = page.locator('#acordeaoItens tr[data-busca="' + item.toLowerCase() + '"]');
   const multiplicadorTexto = await linha.locator('td').nth(3).innerText();
   const multiplicador = parseFloat(multiplicadorTexto.split('/')[0].trim().replace(',', '.'));
   await linha.locator('input[type="number"]').fill(String(quantidade));

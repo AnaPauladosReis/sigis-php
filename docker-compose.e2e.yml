@@ -1,6 +1,6 @@
 services:
   app:
-    ports:
+    ports: !override
       - "8081:80"
 
   db:
