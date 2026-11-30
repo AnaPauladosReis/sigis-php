@@ -404,7 +404,7 @@ Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($
 ### [x] 10.2 Primeiro acesso seguro
 Remover o usuário `admin@gersc.org.br / gersc123` do `schema.sql` de produção: criar o primeiro administrador por script (`scripts/criar_admin.php`) com `trocar_senha = 1`. Manter o usuário de demonstração só no seed de teste.
 
-### [ ] 10.3 Documentação
+### [x] 10.3 Documentação
 - `README.md`: instalação local e em produção, variáveis, backup e restauração.
 - `docs/manual-usuario.md`: passo a passo de cada tela por perfil, com capturas atualizadas.
 - `docs/documentacao-tecnica.md`: atualizar diagrama ER (novas tabelas), matriz de permissões, fluxo de estoque e decisões de arquitetura (incluindo a justificativa de PHP procedural em vez de React + Node).
