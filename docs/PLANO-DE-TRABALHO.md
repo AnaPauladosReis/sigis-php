@@ -385,7 +385,7 @@ Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($
 ### [x] 9.3 Testes E2E com Playwright
 `tests/e2e/` (Node, só em desenvolvimento) com os **6 cenários do documento da GERSC**: registro de entrada · produção social · realização da doação · cálculo das vidas · geração do termo · dashboard e indicadores. Usar o seed de teste.
 
-### [ ] 9.4 CI no GitHub Actions
+### [x] 9.4 CI no GitHub Actions
 `.github/workflows/ci.yml`: `php -l` em todos os `.php`, `tests/run.php` com serviço MySQL 8 e, opcionalmente, os testes E2E com `docker compose`.
 
 ### [ ] 9.5 Registro dos testes para o artigo
