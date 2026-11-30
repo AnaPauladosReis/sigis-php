@@ -99,6 +99,16 @@ Credenciais e nome do banco vêm de variáveis de ambiente (`DB_HOST`, `DB_NAME`
 
 Instruções completas de setup estão no `README.md` do repositório.
 
+### Produção (tarefa 10.1)
+
+A aplicação está em produção em **hospedagem compartilhada (Hostinger)**, não numa VPS com Docker — decisão confirmada pela Ana em 2026-11-30, já em prática desde 10-11/2026:
+
+- **Deploy**: hPanel → Avançado → Git, apontando para o repositório `AnaPauladosReis/sigis-php`, branch `main`, publicando em `public_html`. Todo `git push` em `main` é publicado automaticamente — não há passo manual de deploy nem build (PHP puro, sem Composer).
+- **Banco de dados**: MySQL do próprio plano Hostinger, criado via hPanel; schema importado de `database/schema.sql`.
+- **Credenciais**: como hospedagem compartilhada não propaga variáveis de ambiente ao PHP-FPM, as credenciais reais ficam em `config/db.local.php` (não versionado, criado manualmente no servidor via File Manager ou SSH), que sobrescreve os valores padrão de `config/db.php`. Ver `config/db.local.php.example`.
+- **HTTPS**: certificado emitido e renovado automaticamente pela Hostinger (sem configuração manual de Nginx/Let's Encrypt).
+- **Backup**: `scripts/backup.sh` gera um dump do banco (`mysqldump`, comprimido) e um `.tar.gz` de `uploads/`, com retenção de 7 dias. Em produção, precisa ser agendado pelo hPanel em **Avançado → Cron Jobs** (shared hosting não dá acesso a `crontab` de sistema), o que por sua vez exige SSH habilitado na conta — configuração que só a Ana pode confirmar/ativar no painel da Hostinger. Até isso ser agendado, o backup deve ser rodado manualmente.
+
 ## 5. Telas do sistema
 
 Capturas de tela de cada módulo, incluindo os modais de cadastro/lançamento.

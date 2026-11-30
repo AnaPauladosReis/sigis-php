@@ -8,3 +8,6 @@ uploads/evidencias/*
 node_modules/
 test-results/
 playwright-report/
+
+# Backups gerados por scripts/backup.sh (tarefa 10.1), se rodado sem destino explicito
+/backups/
