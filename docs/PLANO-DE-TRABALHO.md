@@ -395,7 +395,7 @@ Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($
 
 ## Fase 10 — Implantação e entregáveis (P1)
 
-### [ ] 10.1 Ambiente de produção
+### [x] 10.1 Ambiente de produção
 ⚠️ Decisão da Ana (#7) resolvida em 2026-11-30: a hospedagem definitiva para a banca é a **Hostinger shared hosting** já em produção (`sigis.ninhareis.com.br`, deploy automático via Git para `public_html`), não uma VPS própria. A tarefa muda de escopo — sem Docker/Nginx/VPS nesse ambiente:
 - Documentar o processo real de deploy (hPanel → Avançado → Git, branch `main`, SSL automático, credenciais em `config/db.local.php` não versionado).
 - Backup diário: `mysqldump` + cópia de `uploads/`, com retenção de 7 dias (script em `scripts/backup.sh`), agendado pelo **Cron Jobs do hPanel** (não há crontab de sistema em shared hosting) — requer acesso SSH da conta Hostinger, que só a Ana pode confirmar/configurar.
