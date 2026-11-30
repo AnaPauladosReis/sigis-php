@@ -388,7 +388,7 @@ Mover para `includes/regras.php` funções puras e testáveis: `calcular_vidas($
 ### [x] 9.4 CI no GitHub Actions
 `.github/workflows/ci.yml`: `php -l` em todos os `.php`, `tests/run.php` com serviço MySQL 8 e, opcionalmente, os testes E2E com `docker compose`.
 
-### [ ] 9.5 Registro dos testes para o artigo
+### [x] 9.5 Registro dos testes para o artigo
 `docs/testes.md` com a tabela cenário × resultado × data, e os testes de aceitação feitos com a GERSC (ver 10.4).
 
 ---
