@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SIGIS — Manual do Usuário</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Noto Sans", "Segoe UI", Arial, sans-serif;
+    color: #28333a;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  h1, h2, h3 { margin: 0 0 8px; font-weight: 700; }
+  p { margin: 0 0 8px; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .footer {
+    position: running(footer);
+  }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 12.5px; }
+  th, td { border: 1px solid #e0e0e0; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f2f4f3; font-weight: 700; }
+  caption { caption-side: bottom; font-size: 11px; color: #888; padding-top: 4px; text-align: center; }
+
+  /* ---- cover ---- */
+  .cover { text-align: center; padding-top: 40px; }
+  .cover .rainbow { height: 14px; background: linear-gradient(90deg,#1b6e64,#3f9e5e,#e08a34,#7c5cbf); border-radius: 3px; margin-bottom: 70px; }
+  .cover .eyebrow { letter-spacing: 4px; color: #6c7a77; font-size: 13px; margin-bottom: 10px; }
+  .cover h1.title { font-size: 56px; color: #2e9e7a; letter-spacing: 1px; margin-bottom: 14px; }
+  .cover .subtitle { font-size: 17px; color: #3a4a45; margin-bottom: 36px; }
+  .sigi-face { width: 110px; margin: 0 auto 26px; display: block; }
+  .quote-box { display: inline-block; border: 1.5px solid #bfe0cf; border-radius: 20px; padding: 12px 26px; font-style: italic; color: #2e6e58; background: #f3fbf6; }
+  .cover .version { margin-top: 60px; color: #8a9490; font-size: 12px; }
+
+  /* ---- generic section heading with underline ---- */
+  .section-title { font-size: 22px; color: #1b6e64; border-bottom: 3px solid #1b6e64; padding-bottom: 6px; margin: 4px 0 16px; }
+  .subhead { border-left: 5px solid #2e9e7a; padding-left: 10px; font-size: 16px; margin: 20px 0 8px; color: #1f4a3f; }
+
+  /* ---- callouts ---- */
+  .callout { border-left: 5px solid #999; background: #f4f4f4; border-radius: 6px; padding: 12px 16px; margin: 12px 0; font-size: 12.5px; }
+  .callout b.lbl { display:block; margin-bottom:3px; }
+  .callout.green  { border-color:#2e9e7a; background:#eaf7f0; }
+  .callout.blue   { border-color:#3f63d9; background:#eaf0fe; }
+  .callout.yellow { border-color:#e0a62e; background:#fdf6e3; }
+  .callout.red    { border-color:#d9534f; background:#fbeceb; }
+  .callout.sigi   { display:flex; gap:14px; align-items:flex-start; border-color:#2e9e7a; background:#eaf7f0; }
+  .callout.sigi img { width:52px; flex:0 0 auto; }
+
+  /* ---- color legend chips ---- */
+  .legend-chip { border-radius: 6px; padding: 10px 14px; margin: 8px 0; font-size: 12.5px; }
+  .legend-chip.green  { background:#eaf7f0; border-left:5px solid #2e9e7a; }
+  .legend-chip.blue   { background:#eaf0fe; border-left:5px solid #3f63d9; }
+  .legend-chip.yellow { background:#fdf6e3; border-left:5px solid #e0a62e; }
+  .legend-chip.red    { background:#fbeceb; border-left:5px solid #d9534f; }
+
+  /* ---- chapter header bands ---- */
+  .chap { display:flex; align-items:center; gap:18px; color:#fff; border-radius:10px; padding:16px 22px; margin: 6px 0 18px; }
+  .chap .circle { background:rgba(255,255,255,.28); width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; flex:0 0 auto; }
+  .chap .lbl { font-size:11px; letter-spacing:2.5px; text-transform:uppercase; opacity:.9; }
+  .chap h2 { font-size:21px; margin:2px 0 0; }
+  .chap.teal   { background:#1b6e64; }
+  .chap.blue   { background:#3f63d9; }
+  .chap.green  { background:#3f9e5e; }
+  .chap.orange { background:#da8a35; }
+  .chap.purple { background:#7c5cbf; }
+  .chap.red    { background:#d9534f; }
+
+  /* ---- meta mini-table (Para que serve / Quem pode / Onde fica ...) ---- */
+  table.meta td { border: none; border-bottom: 1px dashed #ddd; padding: 6px 10px; }
+  table.meta tr:last-child td { border-bottom: none; }
+  table.meta td.k { width: 190px; font-weight: 700; color:#3a4a45; white-space: nowrap; }
+
+  .step-num { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:#1b6e64; color:#fff; font-size:11.5px; font-weight:700; margin-right:4px; }
+  .arrow-note { color:#555; font-style: italic; font-size:12px; }
+  .muted { color:#777; }
+
+  .screen { text-align:center; margin: 10px 0 18px; }
+  .screen img { max-width: 92%; max-height: 300px; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .screen .cap { font-size: 11px; color: #888; margin-top: 6px; }
+  .screen.pair { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .screen.pair figure { margin:0; }
+
+  code { background:#eef1ef; border-radius:3px; padding:1px 5px; font-size:11.5px; }
+  .pageno { text-align:right; font-size:10.5px; color:#999; margin-top:10px; }
+  ul { margin: 4px 0 10px 20px; padding:0; }
+  li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <div class="rainbow"></div>
+  <div class="eyebrow">MANUAL DO USUÁRIO</div>
+  <h1 class="title">SIGIS</h1>
+  <div class="subtitle">Guia passo a passo, no seu ritmo</div>
+  <div style="font-size:70px; margin-bottom:18px;">🌱</div>
+  <div class="quote-box">"Olá! Eu sou a Sigi. Vou acompanhar você em cada página."</div>
+  <div class="version">Versão de dezembro de 2026 — perfil Administrador</div>
+</section>
+
+<!-- ============ SUMÁRIO ============ -->
+<section class="page">
+  <h2 class="section-title">Sumário</h2>
+  <p><b>Antes de começar</b></p>
+  <ul>
+    <li>Olá! Eu sou a Sigi</li>
+    <li>Como ler este manual</li>
+    <li>Quem pode fazer o quê</li>
+    <li>Mapa da tela principal</li>
+    <li>O caminho do material dentro do SIGIS</li>
+  </ul>
+  <p><b>O que você quer fazer?</b></p>
+  <ol>
+    <li>Entrar no sistema pela primeira vez</li>
+    <li>Acompanhar os resultados no Painel</li>
+    <li>Encontrar um registro rapidamente</li>
+    <li>Preparar os cadastros básicos</li>
+    <li>Registrar a chegada de materiais</li>
+    <li>Acompanhar e corrigir o estoque</li>
+    <li>Registrar uma produção social</li>
+    <li>Fazer uma troca solidária</li>
+    <li>Direcionar uma doação</li>
+    <li>Consultar e imprimir o Termo de Doação</li>
+    <li>Enviar evidências e gerar relatórios</li>
+    <li>Gerenciar os usuários</li>
+    <li>Ver quem fez o quê (Auditoria)</li>
+    <li>Ajustar os dados do Termo (Configurações)</li>
+    <li>Cuidar da sua própria conta</li>
+    <li>Algo não saiu como esperado?</li>
+  </ol>
+  <p><b>Consulta rápida</b></p>
+  <ul>
+    <li>Glossário</li>
+    <li>Apêndice — Para a equipe técnica</li>
+  </ul>
+</section>
+
+<!-- ============ ANTES DE COMEÇAR ============ -->
+<section class="page">
+  <h2 class="section-title">Antes de começar</h2>
+
+  <h3 class="subhead">Olá! Eu sou a Sigi 🌱</h3>
+  <div class="callout sigi">
+    <div style="font-size:40px;">🌱</div>
+    <div><b class="lbl">SIGI</b>Seja bem-vinda, seja bem-vindo ao SIGIS! Eu sou uma pequena muda, e vou crescer junto com você ao longo deste manual. Sempre que um passo costuma gerar dúvida, eu apareço <b>antes</b> dele para avisar. Assim você nunca precisa adivinhar nada. Pode seguir com calma — estou por aqui.</div>
+  </div>
+
+  <h3 class="subhead">Como ler este manual</h3>
+  <p>Cada capítulo responde a uma pergunta: <b>"O que eu quero fazer?"</b>. Dentro dele, cada passo é <b>uma única ação</b>.</p>
+  <table>
+    <tr><th style="width:140px;">Símbolo</th><th>O que significa</th></tr>
+    <tr><td><span class="step-num">1</span><span class="step-num">2</span><span class="step-num">3</span></td><td>Um passo = uma ação. O mesmo número aparece marcado na imagem ao lado.</td></tr>
+    <tr><td>[Botão]</td><td>Texto escrito exatamente como aparece na tela.</td></tr>
+    <tr><td>↳</td><td>O que acontece na tela logo depois daquele passo.</td></tr>
+    <tr><td>🌱 Dica da Sigi</td><td>Um atalho ou um jeito mais fácil de fazer.</td></tr>
+    <tr><td>⚠️ Atenção</td><td>Leia <b>antes</b> de fazer o próximo passo.</td></tr>
+    <tr><td>⛔ Cuidado</td><td>Ação que mexe no estoque ou em registros. Confira duas vezes.</td></tr>
+    <tr><td>✅ Pronto!</td><td>O que você vai ver quando tudo deu certo.</td></tr>
+    <tr><td>🔒 Quem pode</td><td>Perfis que enxergam aquela tela ou aquele botão.</td></tr>
+    <tr><td>📍 Onde fica</td><td>Caminho no menu até a tela.</td></tr>
+  </table>
+  <p>As caixas coloridas seguem sempre o mesmo padrão:</p>
+  <div class="legend-chip green"><b>🌱 Dica da Sigi</b> — caixas verdes trazem atalhos e sugestões.</div>
+  <div class="legend-chip blue"><b>ℹ️ Bom saber</b> — caixas azuis explicam como algo funciona.</div>
+  <div class="legend-chip yellow"><b>⚠️ Atenção</b> — caixas amarelas aparecem <b>antes</b> de um passo delicado.</div>
+  <div class="legend-chip red"><b>⛔ Cuidado</b> — caixas vermelhas aparecem antes de ações que alteram estoque ou apagam registros.</div>
+</section>
+
+<!-- ============ QUEM PODE ============ -->
+<section class="page">
+  <h3 class="subhead">Quem pode fazer o quê</h3>
+  <p>O SIGIS tem três perfis: <b>Administrador</b>, <b>Gestor</b> e <b>Colaborador</b>. Este manual mostra todas as telas, como um Administrador as vê.</p>
+  <div class="callout blue"><b class="lbl">ℹ️ Bom saber</b> Se um item do menu não aparece para você, fique tranquilo(a): não é um erro. Seu perfil apenas não tem acesso àquela tela. Hoje (dezembro de 2026) existe só uma conta de Administrador em uso; quando contas de Gestor e Colaborador forem criadas, elas verão as mesmas telas descritas aqui, sem os itens restritos.</div>
+  <table>
+    <tr><th>Tela ou ação</th><th style="width:110px;">Administrador</th><th style="width:90px;">Gestor</th><th style="width:100px;">Colaborador</th></tr>
+    <tr><td>Dashboard e busca</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Projetos Sociais, Instituições, Origens das Entradas</td><td>✅</td><td>—</td><td>✅</td></tr>
+    <tr><td>Grupos de Impacto &amp; Itens</td><td>✅</td><td>—</td><td>—</td></tr>
+    <tr><td>Entradas, Produção Social, Trocas Solidárias</td><td>✅</td><td>—</td><td>✅</td></tr>
+    <tr><td>Estoque e Histórico de Movimentações (consultar)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Estoque: [Ajustar] e [Definir mínimo]</td><td>✅</td><td>—</td><td>—</td></tr>
+    <tr><td>Direcionamento e Histórico de Doações</td><td>✅</td><td>—</td><td>—</td></tr>
+    <tr><td>Termo de Doação (consultar)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Evidências &amp; Relatórios (consultar)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Evidências: [+ Nova Evidência]</td><td>✅</td><td>—</td><td>✅</td></tr>
+    <tr><td>Usuários, Auditoria, Configurações</td><td>✅</td><td>—</td><td>—</td></tr>
+    <tr><td>Meu Perfil</td><td>✅</td><td>✅</td><td>✅</td></tr>
+  </table>
+</section>
+
+<!-- ============ MAPA DA TELA / CAMINHO DO MATERIAL ============ -->
+<section class="page">
+  <h3 class="subhead">Mapa da tela principal</h3>
+  <p>Depois de entrar, esta é a primeira tela que você vê. Vale a pena conhecer cada parte dela.</p>
+  <div class="screen">
+    <img src="screenshots/dashboard.jpg" alt="Dashboard administrativo">
+    <div class="cap">Dashboard — tela inicial após o login</div>
+  </div>
+  <table>
+    <tr><th style="width:170px;">Parte</th><th>O que é</th></tr>
+    <tr><td><b>Menu</b></td><td>Leva a todas as telas, organizadas em Painel, Cadastros, Operações, Documentos, Administração e Meu Perfil.</td></tr>
+    <tr><td><b>Buscar em SIGIS...</b></td><td>Procura qualquer registro pelo nome.</td></tr>
+    <tr><td><b>Seletor de período</b></td><td>Mês atual, Ano atual ou Personalizado, com o botão [Filtrar].</td></tr>
+    <tr><td><b>Indicadores</b></td><td>Os números principais do período.</td></tr>
+    <tr><td><b>Produção social</b></td><td>Gráfico dos últimos 6 meses.</td></tr>
+    <tr><td><b>Vidas impactadas por projeto</b></td><td>Gráfico de rosca.</td></tr>
+    <tr><td><b>Itens abaixo do estoque mínimo</b></td><td>Aparece quando há algum item nessa situação.</td></tr>
+    <tr><td><b>Atividade recente</b></td><td>Os 6 últimos lançamentos.</td></tr>
+  </table>
+
+  <h3 class="subhead">O caminho do material dentro do SIGIS</h3>
+  <p>Todo material segue este caminho. Cada caixa é um capítulo deste manual.</p>
+  <table style="text-align:center;">
+    <tr>
+      <td style="text-align:center;">📥<br><b>Entrada</b><br><span class="muted">Cap. 5</span></td>
+      <td style="text-align:center; border:none; width:24px;">→</td>
+      <td style="text-align:center;">📦<br><b>Estoque</b><br><span class="muted">Cap. 6</span></td>
+      <td style="text-align:center; border:none; width:24px;">→</td>
+      <td style="text-align:center;">🧵<br><b>Produção social</b><br><span class="muted">Cap. 7 (volta ao estoque)</span></td>
+      <td style="text-align:center; border:none; width:24px;">→</td>
+      <td style="text-align:center;">🎁<br><b>Doação</b><br><span class="muted">Cap. 9</span></td>
+      <td style="text-align:center; border:none; width:24px;">→</td>
+      <td style="text-align:center;">📄<br><b>Termo</b><br><span class="muted">Cap. 10</span></td>
+      <td style="text-align:center; border:none; width:24px;">→</td>
+      <td style="text-align:center;">📸<br><b>Evidências</b><br><span class="muted">Cap. 11</span></td>
+    </tr>
+  </table>
+  <p class="muted">🔁 A <b>Troca solidária</b> (Cap. 8) entrega e recebe materiais direto do estoque, nos dois sentidos.</p>
+
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> Está começando do zero? Faça os cadastros nesta ordem e nada vai faltar quando você precisar: <span class="step-num">1</span> Grupos e itens → <span class="step-num">2</span> Projetos → <span class="step-num">3</span> Origens → <span class="step-num">4</span> Instituições → <span class="step-num">5</span> Entradas.</div>
+</section>
+
+<!-- ============ CAPÍTULO 1 ============ -->
+<section class="page">
+  <div class="chap teal"><div class="circle">1</div><div><div class="lbl">Capítulo 1</div><h2>Entrar no sistema pela primeira vez</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Acessar o SIGIS e trocar a senha temporária por uma senha só sua.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Todos os perfis.</td></tr>
+    <tr><td class="k">📋 Você vai precisar de</td><td>Seu e-mail cadastrado e a senha temporária que o Administrador passou para você.</td></tr>
+  </table>
+  <div class="callout yellow"><b class="lbl">⚠️ Atenção antes de digitar a senha</b> Depois de <b>5 tentativas erradas</b> com o mesmo e-mail (ou do mesmo computador) em 15 minutos, o sistema bloqueia novas tentativas por um tempo. Se errar duas ou três vezes, pare e confira a senha com quem a enviou.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Abra o endereço do SIGIS no navegador.<br><span class="arrow-note">↳ Aparece a tela de login, com os campos de e-mail e senha.</span></td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Digite seu <b>e-mail</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Digite a <b>senha temporária</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Clique em <b>[Entrar]</b>.<br><span class="arrow-note">↳ Como a senha é temporária, o sistema leva você direto para Meu Perfil. Isso é esperado!</span></td></tr>
+  </table>
+  <div class="callout blue"><b class="lbl">ℹ️ Bom saber</b> Enquanto a senha temporária não for trocada, o restante do menu fica bloqueado. É uma proteção para a sua conta.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">5</span></td><td>Em <b>Alterar senha</b>, digite a senha temporária no campo da senha atual.</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Digite a sua <b>nova senha</b>.</td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Digite a nova senha mais uma vez, no campo de <b>confirmação</b>.</td></tr>
+    <tr><td><span class="step-num">8</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/perfil.jpg" alt="Tela Meu Perfil, área Alterar senha"><div class="cap">Tela Meu Perfil, área Alterar senha</div></div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> Sua senha foi trocada e todo o menu do seu perfil está liberado.</div>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> Esqueceu a senha mais tarde? Não tem problema. Peça a um Administrador para usar <b>Redefinir senha</b> (Capítulo 12). Você receberá uma nova senha temporária e fará estes mesmos passos de novo.</div>
+</section>
+
+<!-- ============ CAPÍTULO 2 ============ -->
+<section class="page">
+  <div class="chap blue"><div class="circle">2</div><div><div class="lbl">Capítulo 2</div><h2>Acompanhar os resultados no Painel</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Ver, num só lugar, os números do trabalho social no período escolhido.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Todos os perfis.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Painel › Dashboard</b> (é também a primeira tela após o login).</td></tr>
+  </table>
+
+  <h3 class="subhead">2.1 Escolher o período</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Painel</b>, clique em <b>Dashboard</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>No canto superior direito, escolha <b>Mês atual</b>, <b>Ano atual</b> ou <b>Personalizado</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Se escolheu <b>Personalizado</b>, informe o período desejado.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Clique em <b>[Filtrar]</b>.<br><span class="arrow-note">↳ Os indicadores e o gráfico são atualizados.</span></td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/dashboard.jpg" alt="Dashboard com seletor de período"><div class="cap">Dashboard com seletor de período no canto superior direito</div></div>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> Só escolher o período não muda os números. O clique em <b>[Filtrar]</b> é o que aplica a mudança.</div>
+
+  <h3 class="subhead">2.2 Entender cada indicador</h3>
+  <table>
+    <tr><th>Indicador</th><th>O que ele mostra</th></tr>
+    <tr><td>🏠 Instituições atendidas</td><td>Quantas instituições receberam doações no período.</td></tr>
+    <tr><td>📁 Projetos ativos</td><td>Quantos projetos sociais estão com status Ativo.</td></tr>
+    <tr><td>🎁 Doações realizadas</td><td>Quantas doações foram direcionadas no período.</td></tr>
+    <tr><td>🧵 Itens produzidos</td><td>Quantos itens a produção social gerou.</td></tr>
+    <tr><td>📦 Itens doados</td><td>Quantos itens foram doados, contados por unidade.</td></tr>
+    <tr><td>♻️ Resíduos reaproveitados</td><td>Quantos quilos de resíduo a produção reaproveitou.</td></tr>
+    <tr><td>❤️ Vidas impactadas</td><td>Soma de <i>quantidade doada × multiplicador de impacto</i> de cada item.</td></tr>
+    <tr><td>⚖️ Toneladas reutilizadas</td><td>Peso total das entradas de materiais.</td></tr>
+  </table>
+  <div class="callout blue"><b class="lbl">ℹ️ Bom saber</b> Se o indicador <b>Toneladas reutilizadas</b> mostrar um aviso, é porque algum item ainda não tem <b>peso unitário</b> cadastrado. Veja como resolver no Capítulo 16.</div>
+
+  <h3 class="subhead">2.3 Os outros quadros do Painel</h3>
+  <table>
+    <tr><th>Quadro</th><th>O que ele mostra</th></tr>
+    <tr><td>📈 Produção social</td><td>Gráfico da produção dos últimos 6 meses.</td></tr>
+    <tr><td>🍩 Vidas impactadas por projeto</td><td>Quanto cada projeto contribuiu para o total de vidas impactadas.</td></tr>
+    <tr><td>🔔 Itens abaixo do estoque mínimo</td><td>Itens que precisam de reposição. Só aparece se algum item tiver mínimo definido (Capítulo 6).</td></tr>
+    <tr><td>🕒 Atividade recente</td><td>Os 6 últimos lançamentos de qualquer tipo.</td></tr>
+  </table>
+</section>
+
+<!-- ============ CAPÍTULO 3 ============ -->
+<section class="page">
+  <div class="chap blue"><div class="circle">3</div><div><div class="lbl">Capítulo 3</div><h2>Encontrar um registro rapidamente</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Achar uma instituição, projeto, item ou termo sem precisar saber em qual tela ele está.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Todos os perfis.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>No topo de qualquer tela.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Clique na caixa <b>Buscar em SIGIS...</b>, no topo da tela.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Digite o nome que procura (ou o número do termo de doação).</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Pressione <b>Enter</b>.<br><span class="arrow-note">↳ Aparecem os resultados, separados por tipo de cadastro.</span></td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Clique no resultado que deseja abrir.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/busca.jpg" alt="Resultados da busca em SIGIS"><div class="cap">Resultados da busca em SIGIS</div></div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> A busca procura ao mesmo tempo em <b>instituições</b>, <b>projetos sociais</b>, <b>itens</b> e <b>números de termo de doação</b>.</div>
+</section>
+
+<!-- ============ CAPÍTULO 4 ============ -->
+<section class="page">
+  <div class="chap green"><div class="circle">4</div><div><div class="lbl">Capítulo 4</div><h2>Preparar os cadastros básicos</h2></div></div>
+  <p>Antes de registrar entradas, produções e doações, o SIGIS precisa conhecer seus materiais, projetos, origens e instituições. Siga a ordem deste capítulo: <b>Grupos e itens → Projetos sociais → Origens → Instituições</b>.</p>
+
+  <h3 class="subhead">4.1 Criar um grupo de impacto</h3>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Agrupar itens parecidos (ex.: Têxteis, Plásticos), cada grupo com uma cor.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Somente Administrador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Cadastros › Grupos de Impacto &amp; Itens</b>.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Cadastros</b>, clique em <b>Grupos de Impacto &amp; Itens</b>.<br><span class="arrow-note">↳ Cada cartão da tela é um grupo.</span></td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Novo Grupo]</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Digite o <b>nome</b> do grupo.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Escolha a <b>cor</b> do grupo.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/grupos.jpg" alt="Tela Grupos de Impacto com cartões coloridos"><div class="cap">Tela Grupos de Impacto com cartões coloridos</div></div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> O novo grupo aparece como um cartão na tela.</div>
+
+  <h3 class="subhead">4.2 Cadastrar um item dentro de um grupo</h3>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Registrar cada material ou produto que o SIGIS vai controlar.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Somente Administrador.</td></tr>
+  </table>
+  <div class="callout yellow"><b class="lbl">⚠️ Atenção antes de preencher</b> Dois campos deste formulário alimentam diretamente os números do Painel: <b>Peso unitário</b> (kg por unidade) → usado em <i>Toneladas reutilizadas</i>; <b>Multiplicador de impacto</b> (quantas vidas cada unidade doada representa) → usado em <i>Vidas impactadas</i>. Preencha os dois com cuidado. Toda alteração no multiplicador fica registrada na Auditoria.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No cartão do grupo, clique em <b>[+ Novo Item]</b>.<br><span class="arrow-note">↳ Abre a janela "Novo item".</span></td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Digite o <b>nome</b> do item.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Escolha a <b>unidade</b> (un, kg, par...).</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Informe o <b>peso unitário</b>, em kg.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Informe o <b>multiplicador de impacto</b>.<br><span class="arrow-note">↳ A regra do cálculo aparece logo abaixo do campo.</span></td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/grupos_modal.jpg" alt="Janela Novo item"><div class="cap">Janela Novo item</div></div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> O item aparece dentro do cartão do grupo.</div>
+  <div class="callout green">
+    <b class="lbl">🌱 Dica da Sigi — vamos fazer a conta juntos?</b>
+    <table style="margin-top:6px;">
+      <tr><th>Campo</th><th>Valor no exemplo</th></tr>
+      <tr><td>Multiplicador de impacto</td><td>2</td></tr>
+      <tr><td>Quantidade doada</td><td>10 unidades</td></tr>
+      <tr><td><b>Vidas impactadas</b></td><td><b>10 × 2 = 20</b></td></tr>
+    </table>
+    O mesmo vale para o peso: com peso unitário de 0,5 kg, uma entrada de 100 unidades soma 50 kg.
+  </div>
+
+  <h3 class="subhead">4.3 Editar ou desativar um grupo ou item</h3>
+  <div class="callout blue"><b class="lbl">ℹ️ Bom saber</b> Grupos e itens que já foram usados não são excluídos: eles são <b>desativados</b>. Assim o histórico continua completo.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No grupo ou item, clique em editar (✏️).</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Altere os dados (nome, cor, campos do item) <b>ou</b> marque a opção para desativar.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+</section>
+
+<!-- Cadastros: projetos, origens, instituições -->
+<section class="page">
+  <h3 class="subhead">4.4 Cadastrar um projeto social</h3>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Registrar cada projeto que recebe materiais, produz e doa.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Administrador e Colaborador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Cadastros › Projetos Sociais</b>.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Cadastros</b>, clique em <b>Projetos Sociais</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Novo Projeto Social]</b>.<br><span class="arrow-note">↳ Abre a janela "Novo Projeto Social".</span></td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Digite o <b>nome</b> do projeto.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Digite a <b>descrição</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Se quiser, escolha o <b>grupo de impacto</b> (opcional).</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen pair">
+    <figure><img src="screenshots/projetos.jpg" alt="Lista de Projetos Sociais"><div class="cap">Lista de Projetos Sociais</div></figure>
+    <figure><img src="screenshots/projetos_modal.jpg" alt="Janela Novo Projeto Social"><div class="cap">Janela Novo Projeto Social</div></figure>
+  </div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> O projeto aparece na lista.</div>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> Clique no <b>nome</b> de um projeto para abrir a página de detalhe, com o resumo de tudo o que já passou por ele. A caixa de busca no topo da lista filtra os projetos pelo nome.</div>
+
+  <h3 class="subhead">4.5 Encerrar ou excluir um projeto</h3>
+  <div class="callout red"><b class="lbl">⛔ Cuidado antes de excluir</b> A exclusão só funciona se o projeto <b>não tiver</b> nenhum item, entrada, produção ou doação ligados a ele. Se o projeto já foi usado, prefira marcá-lo como <b>Encerrado</b>: ele sai de uso e o histórico fica preservado.</div>
+  <p><b>Para encerrar</b> (o caminho recomendado):</p>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na linha do projeto, clique no lápis (✏️).</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Em <b>status</b>, escolha <b>Encerrado</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <p><b>Para excluir</b> (só projetos nunca usados):</p>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na linha do projeto, clique na lixeira (🗑️).</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Confirme a exclusão, se o sistema pedir.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3 class="subhead">4.6 Cadastrar uma origem de entrada</h3>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Registrar <b>de onde vem</b> o material (ex.: Indústria, Campanha, Doação espontânea), em vez de digitar isso à mão a cada entrada.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Administrador e Colaborador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Operações › Origens das Entradas</b>.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Operações</b>, clique em <b>Origens das Entradas</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Nova Origem]</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Digite o <b>nome</b> da origem.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Escolha a <b>categoria</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/origens.jpg" alt="Tela Origens das Entradas"><div class="cap">Tela Origens das Entradas</div></div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> A nova origem já aparece como opção no formulário de entrada.</div>
+
+  <h3 class="subhead">4.7 Cadastrar uma instituição beneficiada</h3>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Registrar as instituições que recebem as doações.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Administrador e Colaborador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Cadastros › Instituições Beneficiadas</b>.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Cadastros</b>, clique em <b>Instituições Beneficiadas</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Nova Instituição]</b>.<br><span class="arrow-note">↳ Abre a janela "Nova Instituição".</span></td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Digite o <b>nome</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Digite a <b>razão social</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Digite o <b>CNPJ</b>.<br><span class="arrow-note">↳ O sistema confere se o número é válido.</span></td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Digite o <b>bairro</b>.</td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Digite o nome do <b>responsável</b>.</td></tr>
+    <tr><td><span class="step-num">8</span></td><td>Escolha o <b>tipo</b> da instituição.</td></tr>
+    <tr><td><span class="step-num">9</span></td><td>Marque se é uma <b>instituição de acolhimento</b>.</td></tr>
+    <tr><td><span class="step-num">10</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen pair">
+    <figure><img src="screenshots/instituicoes.jpg" alt="Lista de Instituições Beneficiadas"><div class="cap">Lista de Instituições Beneficiadas</div></figure>
+    <figure><img src="screenshots/instituicoes_modal.jpg" alt="Janela Nova Instituição"><div class="cap">Janela Nova Instituição</div></figure>
+  </div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> A instituição aparece na lista e já pode receber doações.</div>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> O CNPJ foi recusado? Confira os últimos dois dígitos com calma: o sistema verifica se eles batem com o restante do número. Um dígito trocado já basta para a recusa.</div>
+
+  <h3 class="subhead">4.8 Ver o histórico, inativar ou excluir uma instituição</h3>
+  <ul>
+    <li><b>Ver o histórico:</b> clique no <b>nome</b> da instituição. A página mostra as doações recebidas e as evidências anexadas.</li>
+    <li><b>Inativar:</b> clique em editar, marque a opção de inativar e clique em <b>[Salvar]</b>.</li>
+    <li><b>Excluir:</b> só é possível se a instituição <b>não tiver</b> doações nem evidências. Se tiver, o sistema mostra uma mensagem explicando o motivo. Nesse caso, inative a instituição.</li>
+  </ul>
+</section>
+
+<!-- ============ CAPÍTULO 5 ============ -->
+<section class="page">
+  <div class="chap orange"><div class="circle">5</div><div><div class="lbl">Capítulo 5</div><h2>Registrar a chegada de materiais</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Registrar todo material que chega. A quantidade entra direto no estoque.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Administrador e Colaborador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Operações › Entradas de Materiais</b>.</td></tr>
+    <tr><td class="k">📋 Você vai precisar de</td><td>Origem, projeto e item já cadastrados (Capítulo 4).</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Operações</b>, clique em <b>Entradas de Materiais</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Registrar Entrada]</b>.<br><span class="arrow-note">↳ Abre a janela "Registrar Entrada".</span></td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Informe a <b>data</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Escolha a <b>origem</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Escolha o <b>projeto</b>.</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Escolha o <b>item</b>.</td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Digite a <b>quantidade</b>.</td></tr>
+    <tr><td><span class="step-num">8</span></td><td>Se tiver pesado o material, digite o <b>peso</b> (opcional).</td></tr>
+    <tr><td><span class="step-num">9</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen pair">
+    <figure><img src="screenshots/entradas.jpg" alt="Lista de Entradas de Materiais"><div class="cap">Lista de Entradas de Materiais</div></figure>
+    <figure><img src="screenshots/entradas_modal.jpg" alt="Janela Registrar Entrada"><div class="cap">Janela Registrar Entrada</div></figure>
+  </div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> A quantidade foi somada ao saldo do item no Estoque, e a entrada também aparece no Histórico de Movimentações.</div>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> Deixou o peso em branco? Tudo bem: o sistema calcula sozinho, usando o peso unitário do item. Na lista de entradas, você pode filtrar por período, projeto, grupo e item.</div>
+</section>
+
+<!-- ============ CAPÍTULO 6 ============ -->
+<section class="page">
+  <div class="chap orange"><div class="circle">6</div><div><div class="lbl">Capítulo 6</div><h2>Acompanhar e corrigir o estoque</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Saber quanto há de cada item, ser avisado quando estiver acabando e corrigir diferenças.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Consultar: todos. [Ajustar] e [Definir mínimo]: somente Administrador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Operações › Estoque</b>.</td></tr>
+  </table>
+
+  <h3 class="subhead">6.1 Consultar o saldo de um item</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Operações</b>, clique em <b>Estoque</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Na caixa de busca, digite o nome do item.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Leia o <b>saldo atual</b> na linha do item.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/estoque.jpg" alt="Tela Estoque de Itens"><div class="cap">Tela Estoque de Itens</div></div>
+
+  <h3 class="subhead">6.2 Definir o estoque mínimo de um item</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na linha do item, clique em <b>[Definir mínimo]</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Digite a quantidade mínima desejada.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> Quando o saldo ficar abaixo desse número, o item aparece no quadro <b>Itens abaixo do estoque mínimo</b> do Painel.</div>
+
+  <h3 class="subhead">6.3 Corrigir o saldo de um item (ajuste)</h3>
+  <div class="callout yellow"><b class="lbl">⚠️ Atenção antes de ajustar</b> Use o ajuste <b>apenas</b> para correções que não vêm de uma entrada, produção ou doação normal. Por exemplo: uma perda, ou uma diferença encontrada na contagem física. O <b>motivo é obrigatório</b>, e o ajuste fica registrado no Histórico de Movimentações com o tipo <code>ajuste</code>.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na linha do item, clique em <b>[Ajustar]</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Digite a quantidade: <b>positiva</b> para somar, <b>negativa</b> para tirar.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Escreva o <b>motivo</b> do ajuste.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> Exemplo: na contagem física você encontrou 3 unidades a menos do que o sistema mostra. Digite <b>−3</b> e escreva um motivo claro, como "Contagem física de dezembro". Quem consultar depois vai entender na hora.</div>
+
+  <h3 class="subhead">6.4 Ver o extrato completo de um item</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na tela de Estoque, clique em <b>[Histórico de Movimentações]</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Use os filtros: item, tipo, usuário, grupo e data.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Leia, em cada linha, o <b>saldo resultante</b> depois daquela movimentação.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/movimentacoes.jpg" alt="Histórico de Movimentações"><div class="cap">Histórico de Movimentações</div></div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> Você está vendo o "extrato" do item: cada entrada, consumo e geração de produção, doação e ajuste, na ordem em que aconteceram.</div>
+</section>
+
+<!-- ============ CAPÍTULO 7 ============ -->
+<section class="page">
+  <div class="chap orange"><div class="circle">7</div><div><div class="lbl">Capítulo 7</div><h2>Registrar uma produção social</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Registrar a transformação de um material em um produto (ex.: retalhos viram bolsas).</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Administrador e Colaborador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Operações › Produção Social</b>.</td></tr>
+  </table>
+  <div class="callout yellow"><b class="lbl">⚠️ Atenção antes de começar</b> O <b>produto gerado</b> precisa <b>já estar cadastrado</b> como item. Não é possível criar um produto novo dentro desta tela. Se ele ainda não existe, peça a um Administrador para cadastrá-lo (Capítulo 4.2).</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Operações</b>, clique em <b>Produção Social</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Registrar Produção]</b>.<br><span class="arrow-note">↳ Abre a janela "Registrar Produção".</span></td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Informe a <b>data</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Escolha o <b>projeto</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Escolha o <b>material consumido</b>.<br><span class="arrow-note">↳ Cada opção mostra o saldo disponível.</span></td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Digite a <b>quantidade consumida</b>.</td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Escolha o <b>produto gerado</b>.</td></tr>
+    <tr><td><span class="step-num">8</span></td><td>Digite a <b>quantidade gerada</b>.</td></tr>
+    <tr><td><span class="step-num">9</span></td><td>Se houver, digite o <b>resíduo reaproveitado</b>, em kg (opcional).</td></tr>
+    <tr><td><span class="step-num">10</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen pair">
+    <figure><img src="screenshots/producao.jpg" alt="Lista de Produção Social"><div class="cap">Lista de Produção Social</div></figure>
+    <figure><img src="screenshots/producao_modal.jpg" alt="Janela Registrar Produção"><div class="cap">Janela Registrar Produção</div></figure>
+  </div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> O material consumido saiu do estoque e o produto gerado entrou. As duas movimentações aparecem em Movimentações.</div>
+</section>
+
+<!-- ============ CAPÍTULO 8 ============ -->
+<section class="page">
+  <div class="chap orange"><div class="circle">8</div><div><div class="lbl">Capítulo 8</div><h2>Fazer uma troca solidária</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Registrar uma troca com um parceiro: você entrega um material e recebe outro.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Administrador e Colaborador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Operações › Trocas Solidárias</b>.</td></tr>
+  </table>
+  <div class="callout yellow"><b class="lbl">⚠️ Atenção antes de começar</b> Confira se há <b>saldo suficiente</b> do material que você vai entregar. Sem saldo, o sistema não registra a troca.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Operações</b>, clique em <b>Trocas Solidárias</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Nova Troca]</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Informe a <b>data</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Digite o nome do <b>parceiro</b> (ex.: o nome da empresa).</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Escolha o <b>material entregue</b>.</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Digite a <b>quantidade entregue</b>.</td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Escolha o <b>material recebido</b>.</td></tr>
+    <tr><td><span class="step-num">8</span></td><td>Digite a <b>quantidade recebida</b>.</td></tr>
+    <tr><td><span class="step-num">9</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> O material entregue saiu do estoque e o recebido entrou, tudo no mesmo momento. Na lista de trocas, você pode filtrar por período.</div>
+</section>
+
+<!-- ============ CAPÍTULO 9 ============ -->
+<section class="page">
+  <div class="chap orange"><div class="circle">9</div><div><div class="lbl">Capítulo 9</div><h2>Direcionar uma doação</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Doar itens do estoque a uma instituição e gerar o Termo de Doação automaticamente.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Somente Administrador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Operações › Direcionamento de Doações</b>.</td></tr>
+  </table>
+  <p>A doação é feita em <b>3 etapas curtas</b>: <span class="step-num">1</span> Escolher a instituição → <span class="step-num">2</span> Escolher itens e quantidades → <span class="step-num">3</span> Revisar e confirmar.</p>
+
+  <h3 class="subhead">Etapa 1 — Escolher a instituição</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Operações</b>, clique em <b>Direcionamento de Doações</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Se necessário, digite o nome da instituição na busca.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Clique no cartão da instituição.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Clique em <b>[Avançar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/doacoes_passo1.jpg" alt="Etapa 1 — cartões de instituições com busca"><div class="cap">Etapa 1 — cartões de instituições com busca</div></div>
+
+  <h3 class="subhead">Etapa 2 — Escolher os itens e as quantidades</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">5</span></td><td>Escolha o primeiro item a doar.</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Digite a <b>quantidade</b>.<br><span class="arrow-note">↳ O limite é o saldo disponível do item.</span></td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Repita os passos 5 e 6 para cada item que quiser incluir.</td></tr>
+    <tr><td><span class="step-num">8</span></td><td>Acompanhe o total de <b>vidas impactadas</b>.<br><span class="arrow-note">↳ Ele é recalculado a cada número que você digita.</span></td></tr>
+    <tr><td><span class="step-num">9</span></td><td>Clique em <b>[Avançar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/doacoes_passo2.jpg" alt="Etapa 2 — itens, quantidades e cálculo de vidas impactadas"><div class="cap">Etapa 2 — itens, quantidades e cálculo de vidas impactadas</div></div>
+</section>
+
+<section class="page">
+  <h3 class="subhead">Etapa 3 — Revisar e confirmar</h3>
+  <div class="callout red"><b class="lbl">⛔ Cuidado antes de confirmar</b> Ao confirmar, o sistema <b>imediatamente</b>: 1. retira do estoque cada item doado; 2. grava a doação, com o projeto e as vidas impactadas de cada item; 3. gera o <b>Termo de Doação</b>, com número no formato <code>NNN/AAAA</code>. Revise o resumo com calma. Se mesmo assim algo sair errado, a doação pode ser cancelada (seção 9.1).</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">10</span></td><td>Confira a <b>data da doação</b>.</td></tr>
+    <tr><td><span class="step-num">11</span></td><td>Revise o <b>resumo</b>: instituição, itens, quantidades e vidas impactadas.</td></tr>
+    <tr><td><span class="step-num">12</span></td><td>Clique em <b>[Confirmar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/doacoes_passo3.jpg" alt="Etapa 3 — resumo e confirmação"><div class="cap">Etapa 3 — resumo e confirmação</div></div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> A doação foi registrada e o Termo de Doação foi gerado. A numeração dos termos recomeça a cada novo ano.</div>
+
+  <h3 class="subhead">9.1 Cancelar uma doação lançada por engano</h3>
+  <table class="meta">
+    <tr><td class="k">🔒 Quem pode</td><td>Somente Administrador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Operações › Histórico de Doações</b>.</td></tr>
+  </table>
+  <div class="callout red"><b class="lbl">⛔ Cuidado antes de cancelar</b> O cancelamento <b>devolve os itens ao estoque</b> e <b>remove o termo</b> daquela doação. Ele fica registrado como um ajuste no Histórico de Movimentações.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Operações</b>, clique em <b>Histórico de Doações</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Use os filtros (período, instituição, projeto) para achar a doação.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Na linha da doação, clique em <b>[Cancelar]</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Confirme o cancelamento, se o sistema pedir.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/doacoes_historico.jpg" alt="Histórico de Doações"><div class="cap">Histórico de Doações</div></div>
+</section>
+
+<!-- ============ CAPÍTULO 10 ============ -->
+<section class="page">
+  <div class="chap blue"><div class="circle">10</div><div><div class="lbl">Capítulo 10</div><h2>Consultar e imprimir o Termo de Doação</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Ver, imprimir ou salvar em PDF o documento formal de cada doação.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Todos os perfis.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Documentos › Termo de Doação</b>.</td></tr>
+  </table>
+  <div class="callout blue"><b class="lbl">ℹ️ Bom saber</b> Não existe tela para criar um termo à mão. Ele é gerado <b>automaticamente</b> quando uma doação é confirmada (Capítulo 9).</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Documentos</b>, clique em <b>Termo de Doação</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Na busca, digite o <b>número do termo</b> ou o nome da <b>instituição</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Clique no termo para abri-lo.<br><span class="arrow-note">↳ Aparecem os dados da instituição, os itens doados e o total de vidas impactadas.</span></td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Pressione <b>Ctrl+P</b> (no Mac, ⌘+P).</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Escolha a impressora, ou escolha <b>Salvar como PDF</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/termo.jpg" alt="Termo de Doação pronto para impressão"><div class="cap">Termo de Doação pronto para impressão</div></div>
+</section>
+
+<!-- ============ CAPÍTULO 11 ============ -->
+<section class="page">
+  <div class="chap blue"><div class="circle">11</div><div><div class="lbl">Capítulo 11</div><h2>Enviar evidências e gerar relatórios</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Guardar fotos e documentos que comprovam as entregas, e tirar relatórios prontos.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Consultar: todos. [+ Nova Evidência]: Administrador e Colaborador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Documentos › Evidências &amp; Relatórios</b>.</td></tr>
+  </table>
+
+  <h3 class="subhead">11.1 Enviar uma evidência</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Documentos</b>, clique em <b>Evidências &amp; Relatórios</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Nova Evidência]</b>.<br><span class="arrow-note">↳ Abre a janela "Nova Evidência".</span></td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Escolha a <b>instituição</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Informe a <b>data</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Selecione o <b>arquivo</b> (imagem ou PDF).</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Se quiser, ligue a evidência a uma <b>doação</b> específica (opcional).</td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Se quiser, escreva uma <b>descrição</b> (opcional).</td></tr>
+    <tr><td><span class="step-num">8</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen pair">
+    <figure><img src="screenshots/evidencias.jpg" alt="Tela Evidências &amp; Relatórios"><div class="cap">Tela Evidências &amp; Relatórios</div></figure>
+    <figure><img src="screenshots/evidencias_modal.jpg" alt="Janela Nova Evidência"><div class="cap">Janela Nova Evidência</div></figure>
+  </div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> A evidência também aparece na página de detalhe da instituição.</div>
+
+  <h3 class="subhead">11.2 Ver ou baixar um relatório</h3>
+  <p>Na mesma tela, a seção <b>Relatórios gerenciais</b> oferece 6 relatórios prontos: 📁 Projetos · 🏠 Instituições · 📥 Entradas · 🧵 Produção · 🎁 Doações · ❤️ Vidas impactadas.</p>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Em <b>Relatórios gerenciais</b>, ajuste o <b>filtro de período</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Para ver na tela, clique em <b>[Visualizar]</b> no relatório desejado.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Para baixar, clique em <b>[Exportar]</b>.<br><span class="arrow-note">↳ O arquivo é baixado no formato CSV.</span></td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/relatorio_projetos.jpg" alt="Relatório gerencial de Projetos Sociais"><div class="cap">Relatório gerencial de Projetos Sociais</div></div>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> [Visualizar] e [Exportar] usam o mesmo filtro de período. O arquivo CSV abre normalmente no Excel ou no Google Planilhas.</div>
+</section>
+
+<!-- ============ CAPÍTULO 12 ============ -->
+<section class="page">
+  <div class="chap purple"><div class="circle">12</div><div><div class="lbl">Capítulo 12</div><h2>Gerenciar os usuários</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Criar contas, alterar perfis, redefinir senhas e desativar acessos.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Somente Administrador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Administração › Usuários</b>.</td></tr>
+  </table>
+  <p>Os ícones da lista de usuários:</p>
+  <table>
+    <tr><th style="width:100px;">Ícone</th><th>Ação</th></tr>
+    <tr><td>✏️ Lápis</td><td>Editar nome, e-mail e perfil</td></tr>
+    <tr><td>🔑 Chave</td><td>Redefinir a senha</td></tr>
+    <tr><td>👤 Pessoa</td><td>Ativar ou desativar o acesso</td></tr>
+  </table>
+
+  <h3 class="subhead">12.1 Criar um novo usuário</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Administração</b>, clique em <b>Usuários</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Clique em <b>[+ Novo Usuário]</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Digite o <b>nome</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Digite o <b>e-mail</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Escolha o <b>perfil</b>: Administrador, Gestor ou Colaborador.</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Clique em <b>[Salvar]</b>.<br><span class="arrow-note">↳ Aparece a tela de confirmação, com uma senha temporária gerada pelo sistema.</span></td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/usuarios.jpg" alt="Tela Usuários"><div class="cap">Tela Usuários</div></div>
+  <div class="callout yellow"><b class="lbl">⚠️ Atenção antes de sair da tela de confirmação</b> Anote a <b>senha temporária</b> que aparece ali. Depois, repasse a senha para a pessoa por um meio seguro (pessoalmente ou por mensagem privada). No primeiro acesso, ela será convidada a criar a própria senha (Capítulo 1).</div>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> A conta foi criada.</div>
+</section>
+
+<section class="page">
+  <h3 class="subhead">12.2 Editar um usuário</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na linha do usuário, clique no lápis (✏️).</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Altere o <b>nome</b>, o <b>e-mail</b> ou o <b>perfil</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+
+  <h3 class="subhead">12.3 Redefinir a senha de alguém</h3>
+  <p>Use quando a pessoa esqueceu a senha.</p>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na linha do usuário, clique na chave (🔑).<br><span class="arrow-note">↳ O sistema gera uma nova senha temporária.</span></td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Anote a nova senha temporária.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Repasse a senha para a pessoa por um meio seguro.</td></tr>
+  </table>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> No próximo acesso, a pessoa precisará trocar a senha.</div>
+
+  <h3 class="subhead">12.4 Desativar ou reativar um acesso</h3>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>Na linha do usuário, clique no ícone de pessoa (👤).</td></tr>
+  </table>
+  <div class="callout blue"><b class="lbl">ℹ️ Bom saber</b> Desativar <b>não exclui</b> o usuário nem os registros que ele criou. A pessoa só deixa de conseguir entrar. Para devolver o acesso, clique no mesmo ícone de novo.</div>
+</section>
+
+<!-- ============ CAPÍTULO 13 ============ -->
+<section class="page">
+  <div class="chap purple"><div class="circle">13</div><div><div class="lbl">Capítulo 13</div><h2>Ver quem fez o quê (Auditoria)</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Consultar o registro de todas as ações de criar, editar, excluir e alterar senha.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Somente Administrador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Administração › Auditoria</b>.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Administração</b>, clique em <b>Auditoria</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Use os filtros: <b>usuário</b>, <b>entidade</b>, <b>ação</b> e <b>período</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Leia em cada linha: data, usuário, o que foi afetado e o que mudou (quando houver).</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/auditoria.jpg" alt="Tela Auditoria"><div class="cap">Tela Auditoria</div></div>
+  <div class="callout green"><b class="lbl">🌱 Dica da Sigi</b> Quer saber quem mudou o multiplicador de um item, ou os dados do termo? Filtre pela entidade correspondente. Essas alterações sempre ficam registradas aqui.</div>
+</section>
+
+<!-- ============ CAPÍTULO 14 ============ -->
+<section class="page">
+  <div class="chap purple"><div class="circle">14</div><div><div class="lbl">Capítulo 14</div><h2>Ajustar os dados do Termo (Configurações)</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Alterar os dados do cabeçalho do Termo de Doação e o número inicial dos termos.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Somente Administrador.</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Administração › Configurações</b>.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, em <b>Administração</b>, clique em <b>Configurações</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Confira ou altere a <b>regional</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Confira ou altere a <b>cidade de emissão</b>.</td></tr>
+    <tr><td><span class="step-num">4</span></td><td>Confira ou altere o <b>nome do(a) signatário(a)</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Confira ou altere o <b>cargo do(a) signatário(a)</b>.</td></tr>
+  </table>
+  <div class="callout yellow"><b class="lbl">⚠️ Atenção antes do próximo passo</b> O <b>número inicial do termo</b> só vale para o <b>primeiro termo emitido no ano</b>. Se já existe algum termo naquele ano, a numeração continua a partir do último, e o número inicial é ignorado.</div>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">6</span></td><td>Se necessário, altere o <b>número inicial do termo</b>.</td></tr>
+    <tr><td><span class="step-num">7</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="callout green"><b class="lbl">✅ Pronto!</b> Os próximos termos já saem com os novos dados. A alteração fica registrada na Auditoria.</div>
+</section>
+
+<!-- ============ CAPÍTULO 15 ============ -->
+<section class="page">
+  <div class="chap teal"><div class="circle">15</div><div><div class="lbl">Capítulo 15</div><h2>Cuidar da sua própria conta</h2></div></div>
+  <table class="meta">
+    <tr><td class="k">🎯 Para que serve</td><td>Alterar seu nome e sua senha.</td></tr>
+    <tr><td class="k">🔒 Quem pode</td><td>Todos os perfis (cada um na própria conta).</td></tr>
+    <tr><td class="k">📍 Onde fica</td><td>Menu <b>Meu Perfil</b>.</td></tr>
+  </table>
+  <p><b>Para trocar seu nome</b></p>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">1</span></td><td>No menu, clique em <b>Meu Perfil</b>.</td></tr>
+    <tr><td><span class="step-num">2</span></td><td>Em <b>Dados pessoais</b>, altere o seu <b>nome</b>.</td></tr>
+    <tr><td><span class="step-num">3</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <p><b>Para trocar sua senha</b></p>
+  <table>
+    <tr><th style="width:60px;">Passo</th><th>O que fazer</th></tr>
+    <tr><td><span class="step-num">4</span></td><td>Em <b>Alterar senha</b>, digite sua <b>senha atual</b>.</td></tr>
+    <tr><td><span class="step-num">5</span></td><td>Digite a <b>nova senha</b> e, depois, a <b>confirmação</b>.</td></tr>
+    <tr><td><span class="step-num">6</span></td><td>Clique em <b>[Salvar]</b>.</td></tr>
+  </table>
+  <div class="screen"><img src="screenshots/perfil.jpg" alt="Tela Meu Perfil"><div class="cap">Tela Meu Perfil</div></div>
+  <div class="callout blue"><b class="lbl">ℹ️ Bom saber</b> Seu <b>e-mail</b> e seu <b>perfil</b> só podem ser alterados por um Administrador, na tela Usuários (Capítulo 12).</div>
+</section>
+
+<!-- ============ CAPÍTULO 16 ============ -->
+<section class="page">
+  <div class="chap red"><div class="circle">16</div><div><div class="lbl">Capítulo 16</div><h2>Algo não saiu como esperado?</h2></div></div>
+  <div class="callout sigi">
+    <div style="font-size:40px;">🌱</div>
+    <div><b class="lbl">SIGI</b>Calma, isso acontece com todo mundo! Procure abaixo a situação parecida com a sua. Na maioria das vezes, a solução leva menos de um minuto.</div>
+  </div>
+  <table style="font-size:11.5px;">
+    <tr><th>😟 O que aconteceu</th><th>🔍 Por que acontece</th><th>✅ Como resolver</th><th style="width:70px;">📖 Veja</th></tr>
+    <tr><td>Não consigo entrar: as tentativas foram bloqueadas.</td><td>Houve 5 tentativas erradas em 15 minutos.</td><td>Aguarde um pouco e tente de novo, com calma. Se esqueceu a senha, peça a redefinição a um Administrador.</td><td>Cap. 1</td></tr>
+    <tr><td>Entrei, mas só consigo ver Meu Perfil.</td><td>Você está usando uma senha temporária.</td><td>Troque a senha em Alterar senha. O menu é liberado logo depois.</td><td>Cap. 1</td></tr>
+    <tr><td>Esqueci minha senha.</td><td>—</td><td>Peça a um Administrador para clicar na chave (🔑) na sua linha da tela Usuários.</td><td>Cap. 12.3</td></tr>
+    <tr><td>Uma tela que aparece no manual não aparece no meu menu.</td><td>Seu perfil não tem acesso a ela.</td><td>Confira a tabela de perfis. Se precisar do acesso, fale com um Administrador.</td><td>Quem pode fazer o quê</td></tr>
+    <tr><td>Mudei o período no Painel, mas os números não mudaram.</td><td>O filtro ainda não foi aplicado.</td><td>Clique em [Filtrar].</td><td>Cap. 2</td></tr>
+    <tr><td>Toneladas reutilizadas mostra um aviso.</td><td>Algum item não tem peso unitário cadastrado.</td><td>Edite o item e preencha o peso unitário. Nas próximas entradas, você também pode informar o peso.</td><td>Cap. 4.2 e 5</td></tr>
+    <tr><td>O quadro "Itens abaixo do estoque mínimo" não aparece.</td><td>Nenhum item tem estoque mínimo definido, ou nenhum está abaixo dele.</td><td>Defina o mínimo dos itens importantes.</td><td>Cap. 6.2</td></tr>
+    <tr><td>Não consigo excluir um projeto.</td><td>O projeto já tem itens, entradas, produções ou doações.</td><td>Edite o projeto e marque o status Encerrado.</td><td>Cap. 4.5</td></tr>
+    <tr><td>Não consigo excluir uma instituição.</td><td>Ela já tem doações ou evidências.</td><td>Edite a instituição e inative-a.</td><td>Cap. 4.8</td></tr>
+    <tr><td>Não consigo excluir um grupo de impacto.</td><td>O grupo já tem itens.</td><td>Edite o grupo e desative-o.</td><td>Cap. 4.3</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <table style="font-size:11.5px;">
+    <tr><th>😟 O que aconteceu</th><th>🔍 Por que acontece</th><th>✅ Como resolver</th><th style="width:70px;">📖 Veja</th></tr>
+    <tr><td>O CNPJ foi recusado.</td><td>Os dígitos verificadores não conferem.</td><td>Confira o número inteiro, principalmente os dois últimos dígitos.</td><td>Cap. 4.7</td></tr>
+    <tr><td>O produto gerado não aparece na lista da Produção.</td><td>Ele ainda não foi cadastrado como item.</td><td>Peça a um Administrador para cadastrá-lo em Grupos de Impacto &amp; Itens.</td><td>Cap. 4.2 e 7</td></tr>
+    <tr><td>A troca solidária não foi registrada.</td><td>Não há saldo suficiente do material entregue.</td><td>Confira o saldo no Estoque e ajuste a quantidade entregue.</td><td>Cap. 6.1 e 8</td></tr>
+    <tr><td>Não consigo digitar a quantidade que quero doar.</td><td>A quantidade passa do saldo disponível do item.</td><td>Confira o saldo no Estoque. Doe até o saldo, ou registre antes a entrada que falta.</td><td>Cap. 5 e 9</td></tr>
+    <tr><td>Confirmei uma doação errada.</td><td>—</td><td>Cancele a doação no Histórico de Doações. Os itens voltam ao estoque.</td><td>Cap. 9.1</td></tr>
+    <tr><td>O saldo do sistema é diferente da contagem física.</td><td>Houve uma perda ou um erro que não passou por uma entrada, produção ou doação.</td><td>Use [Ajustar], com um motivo claro.</td><td>Cap. 6.3</td></tr>
+    <tr><td>O termo não começou no número que configurei.</td><td>Já existia um termo emitido naquele ano.</td><td>Isso é esperado: a numeração continua a partir do último termo do ano.</td><td>Cap. 14</td></tr>
+    <tr><td>Não consigo mudar meu e-mail.</td><td>Só um Administrador pode alterar e-mail e perfil.</td><td>Peça a alteração a um Administrador.</td><td>Cap. 12.2 e 15</td></tr>
+    <tr><td>O relatório parece incompleto.</td><td>O filtro de período está limitando os dados.</td><td>Amplie o período e clique de novo em [Visualizar] ou [Exportar].</td><td>Cap. 11.2</td></tr>
+  </table>
+</section>
+
+<!-- ============ GLOSSÁRIO ============ -->
+<section class="page">
+  <h2 class="section-title">Glossário</h2>
+  <table>
+    <tr><th style="width:190px;">Termo</th><th>Significado simples</th></tr>
+    <tr><td><b>Ajuste</b></td><td>Correção manual do saldo de um item, sempre com um motivo.</td></tr>
+    <tr><td><b>Entrada</b></td><td>Registro de material que chegou. Aumenta o estoque.</td></tr>
+    <tr><td><b>Evidência</b></td><td>Foto ou PDF que comprova uma entrega a uma instituição.</td></tr>
+    <tr><td><b>Grupo de impacto</b></td><td>Conjunto de itens parecidos, como Têxteis ou Plásticos.</td></tr>
+    <tr><td><b>Indicador</b></td><td>Cada número em destaque no Painel.</td></tr>
+    <tr><td><b>Movimentação</b></td><td>Qualquer mudança no estoque: entrada, produção, doação ou ajuste.</td></tr>
+    <tr><td><b>Multiplicador de impacto</b></td><td>Quantas vidas cada unidade doada de um item representa.</td></tr>
+    <tr><td><b>Origem</b></td><td>De onde veio o material (ex.: Indústria, Campanha).</td></tr>
+    <tr><td><b>Peso unitário</b></td><td>Quanto pesa uma unidade do item, em kg.</td></tr>
+    <tr><td><b>Saldo</b></td><td>Quantidade disponível de um item no estoque.</td></tr>
+    <tr><td><b>Senha temporária</b></td><td>Senha gerada pelo sistema, que precisa ser trocada no primeiro acesso.</td></tr>
+    <tr><td><b>Termo de Doação</b></td><td>Documento formal de cada doação, numerado <code>NNN/AAAA</code>.</td></tr>
+    <tr><td><b>Vidas impactadas</b></td><td>Quantidade doada × multiplicador de impacto, somado entre os itens.</td></tr>
+  </table>
+</section>
+
+<!-- ============ APÊNDICE ============ -->
+<section class="page">
+  <h2 class="section-title">Apêndice — Para a equipe técnica</h2>
+  <p>Esta parte não é necessária para o uso diário. Ela liga o manual à documentação técnica.</p>
+  <p><b>Primeiro Administrador.</b> Se ninguém ainda tem acesso ao sistema, o primeiro Administrador deve ser criado por <code>scripts/criar_admin.php</code> (ver <code>README.md</code>). A senha informada ali é temporária.</p>
+  <p><b>Matriz completa de permissões:</b> <code>documentacao-tecnica.md</code>.</p>
+  <p><b>Ações de permissão por perfil:</b></p>
+  <table>
+    <tr><th>Ação</th><th>Perfis</th><th>Telas</th></tr>
+    <tr><td><code>cadastros</code></td><td>Administrador, Colaborador</td><td>Projetos Sociais, Instituições Beneficiadas, Origens das Entradas</td></tr>
+    <tr><td><code>itens</code></td><td>Administrador</td><td>Grupos de Impacto &amp; Itens; [Ajustar] e [Definir mínimo] no Estoque</td></tr>
+    <tr><td><code>operacoes</code></td><td>Administrador, Colaborador</td><td>Entradas, Produção Social, Trocas Solidárias, [+ Nova Evidência]</td></tr>
+    <tr><td><code>doacoes</code></td><td>Administrador</td><td>Direcionamento e Histórico de Doações</td></tr>
+    <tr><td><code>admin</code></td><td>Administrador</td><td>Usuários, Auditoria, Configurações</td></tr>
+  </table>
+  <p><b>Rastreabilidade com os requisitos:</b></p>
+  <table>
+    <tr><th>Requisito / tarefa</th><th>Assunto</th><th>Onde está no manual</th></tr>
+    <tr><td>RNF — primeiro acesso seguro (tarefa 10.2)</td><td>Troca obrigatória da senha temporária</td><td>Cap. 1</td></tr>
+    <tr><td>RNF002</td><td>Bloqueio após 5 tentativas em 15 min</td><td>Cap. 1</td></tr>
+    <tr><td>RN011 / RN012</td><td>Origem da entrada como cadastro, não texto livre</td><td>Cap. 4.6</td></tr>
+    <tr><td>RN037</td><td>Inativar em vez de excluir cadastro em uso</td><td>Cap. 4.3, 4.5, 4.8</td></tr>
+    <tr><td>Tarefa 5.1</td><td>Produto gerado precisa ser um item já cadastrado</td><td>Cap. 7</td></tr>
+    <tr><td>Tarefa 8.1</td><td>Configurações do Termo</td><td>Cap. 14</td></tr>
+    <tr><td>Tarefa 8.2</td><td>Trocas Solidárias</td><td>Cap. 8</td></tr>
+    <tr><td>Tarefa 8.3</td><td>Texto de ajuda da regra do multiplicador</td><td>Cap. 4.2</td></tr>
+    <tr><td>RF020</td><td>Auditoria</td><td>Cap. 13</td></tr>
+  </table>
+</section>
+
+</body>
+</html>
