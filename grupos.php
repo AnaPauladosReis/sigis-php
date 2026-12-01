@@ -132,6 +132,7 @@ require __DIR__ . '/includes/layout_top.php';
           <div class="mb-3">
             <label class="form-label small fw-semibold">Multiplicador de vidas</label>
             <input type="number" step="0.1" min="0" name="multiplicador" class="form-control" value="1" required>
+            <div class="form-text">Vidas impactadas = quantidade doada × esse número. Ex.: multiplicador 4 numa doação de 10 unidades impacta 40 vidas.</div>
           </div>
           <div class="mb-1">
             <label class="form-label small fw-semibold">Projeto / frente de doação</label>
@@ -213,6 +214,7 @@ require __DIR__ . '/includes/layout_top.php';
             <div class="mb-3">
               <label class="form-label small fw-semibold">Multiplicador de vidas</label>
               <input type="number" step="0.1" min="0" name="multiplicador" class="form-control" value="<?php echo e(fmt_num_input($it['multiplicador'])); ?>" required>
+              <div class="form-text">Vidas impactadas = quantidade doada × esse número. Alterar aqui muda o cálculo das próximas doações deste item (fica registrado na Auditoria).</div>
             </div>
             <div class="row g-2 mb-1">
               <div class="col">

@@ -56,7 +56,7 @@ Restrito à ação `cadastros` (Administrador e Colaborador).
 Restrito à ação `itens` (só Administrador).
 
 1. Cada card é um **grupo de impacto** (ex.: Têxteis, Plásticos) com uma cor de identificação; "+ Novo Grupo" pede nome e cor.
-2. Dentro de cada grupo, "+ Novo Item" pede: nome, unidade (un, kg, par...), **peso unitário** (kg por unidade, usado no indicador "toneladas reutilizadas") e **multiplicador de impacto** (quantas "vidas impactadas" cada unidade doada representa) — os dois campos centrais pros indicadores do dashboard.
+2. Dentro de cada grupo, "+ Novo Item" pede: nome, unidade (un, kg, par...), **peso unitário** (kg por unidade, usado no indicador "toneladas reutilizadas") e **multiplicador de impacto** (quantas "vidas impactadas" cada unidade doada representa) — os dois campos centrais pros indicadores do dashboard. A regra (vidas = quantidade × multiplicador) aparece como texto de ajuda no próprio formulário (tarefa 8.3); qualquer alteração no multiplicador de um item fica registrada na Auditoria.
 3. Editar um grupo permite trocar nome/cor e desativá-lo (RN037 — inativar, não excluir, se já tiver itens).
 4. Editar um item segue o mesmo padrão: trocar os dados ou desativar.
 
