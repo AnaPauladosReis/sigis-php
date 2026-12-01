@@ -24,6 +24,7 @@ Projeto desenvolvido como Trabalho de Conclusão de Curso do curso de Análise e
 - **Produção Social** — registro do material consumido, do produto gerado e do resíduo reaproveitado.
 - **Direcionamento de Doações** — fluxo em etapas (instituição → itens → confirmação) que baixa o estoque, calcula as vidas impactadas e gera o termo automaticamente.
 - **Histórico de Doações** — lista das doações realizadas, com cancelamento de doações lançadas por engano: os itens voltam ao estoque e o termo é removido.
+- **Trocas Solidárias** — troca de materiais com parceiros externos: um item sai do estoque e outro entra, na mesma operação.
 
 **Documentos**
 - **Termo de Doação** — documento formal pronto para impressão, numerado no padrão `NNN/AAAA` (a sequência reinicia a cada ano).
@@ -32,6 +33,7 @@ Projeto desenvolvido como Trabalho de Conclusão de Curso do curso de Análise e
 **Administração**
 - **Usuários** — cadastro por um Administrador, com senha temporária gerada automaticamente e troca obrigatória no primeiro acesso; perfis **Administrador**, **Gestor** e **Colaborador**, cada um com um recorte diferente de telas liberadas.
 - **Auditoria** — log de quem criou, editou ou excluiu o quê, com data e valores antes/depois.
+- **Configurações** — dados do termo de doação (regional, cidade, signatário) e o número inicial do termo, editáveis sem mexer em código.
 
 **Painel**
 - **Dashboard** com os indicadores de impacto (peso reaproveitado, vidas impactadas, produção por projeto) e filtro por período, mais busca global na barra superior.
@@ -224,6 +226,5 @@ uploads/        Evidências enviadas pelos usuários
 ## Limitações conhecidas
 
 - Bootstrap, ícones e fontes são carregados por CDN: sem acesso à internet o sistema abre sem estilo.
-- Configurações do sistema (dados do termo, numeração) ainda estão fixas em código, não numa tela de administração (Fase 8 do plano de trabalho).
-- Trocas solidárias (RF027) ainda não implementadas (Fase 8).
-- Implantação em ambiente de produção definitivo, com backup automatizado e primeiro acesso seguro, ainda pendente (Fase 10).
+- O backup (`scripts/backup.sh`) ainda não está agendado automaticamente em produção — depende de SSH habilitado na conta da hospedagem; até lá, precisa ser rodado manualmente.
+- Validação final com a GERSC (tarefa 10.4 do plano de trabalho) ainda não aconteceu — roteiro pronto em [`docs/testes.md`](docs/testes.md).
