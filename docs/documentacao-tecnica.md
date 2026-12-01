@@ -69,7 +69,7 @@ Três perfis (`usuarios.perfil`): **Administrador**, **Gestor**, **Colaborador**
 
 | Ação da matriz | Telas cobertas | Administrador | Gestor | Colaborador |
 |---|---|:---:|:---:|:---:|
-| `operacoes` | Entradas de Materiais, Produção Social, lançar Evidências | ✅ | ❌ | ✅ |
+| `operacoes` | Entradas de Materiais, Produção Social, Trocas Solidárias, lançar Evidências | ✅ | ❌ | ✅ |
 | `cadastros` | Projetos Sociais, Instituições Beneficiadas, Origens das Entradas | ✅ | ❌ | ✅ |
 | `itens` | Grupos de Impacto & Itens, ajuste/mínimo de Estoque | ✅ | ❌ | ❌ |
 | `doacoes` | Direcionamento de Doações, Histórico (incl. cancelar) | ✅ | ❌ | ❌ |
@@ -84,13 +84,13 @@ Diagrama entidade-relacionamento completo (notação pé-de-galinha), com as 16 
 
 ![Diagrama ER do SIGIS](erd/erd.png)
 
-Editável no Lucidchart: **https://lucid.app/lucidchart/c39b2c15-8610-446b-8cff-66adbfe04ca0/edit** — versão em PDF disponível em [`erd/erd.pdf`](erd/erd.pdf).
+Editável no Lucidchart: **https://lucid.app/lucidchart/e4a927e7-ed2c-4090-ad5a-ab889f8f1c58/edit** — versão em PDF disponível em [`erd/erd.pdf`](erd/erd.pdf).
 
-> O diagrama acima (`c39b2c15-...`) substitui a versão anterior (`26fc2c9b-...`, de 2026-09-06, que não tinha `login_tentativas`, `origens`, `movimentacoes` nem `auditoria`) — atualizado em 2026-11-30 (tarefa 10.3).
+> Histórico: a versão original (`26fc2c9b-...`, 2026-09-06) tinha 11 tabelas; a de 2026-11-30 (`c39b2c15-...`, tarefa 10.3) foi para 16, acrescentando `login_tentativas`, `origens`, `movimentacoes` e `auditoria`; a atual (`e4a927e7-...`, 2026-12-01) vai para 18, acrescentando `configuracoes` e `trocas` (tarefas 8.1 e 8.2).
 
 ### Tabelas principais
 
-16 tabelas ao todo. Atualizado em 2026-11-30 (tarefa 10.3) para refletir as fases 1-9 — ver `database/migrations/` para o histórico incremental de cada uma.
+18 tabelas ao todo. Atualizado em 2026-11-30/12-01 (tarefas 10.3, 8.1 e 8.2) — ver `database/migrations/` para o histórico incremental de cada uma.
 
 | Tabela | Propósito |
 |---|---|
@@ -108,6 +108,8 @@ Editável no Lucidchart: **https://lucid.app/lucidchart/c39b2c15-8610-446b-8cff-
 | `doacoes` / `doacao_itens` | Cabeçalho da doação + itens doados (1:N), cada item com seu próprio projeto e vidas impactadas |
 | `termos` | Termo de doação formal, vinculado 1:1 a uma doação, numerado `NNN/AAAA` |
 | `evidencias` | Fotos/documentos vinculados a uma instituição e, opcionalmente, a uma doação específica |
+| `configuracoes` | Pares chave/valor editáveis pela tela Configurações (dados do termo, número inicial), tarefa 8.1 |
+| `trocas` | Trocas solidárias com parceiros externos: um item sai do estoque e outro entra, tarefa 8.2 |
 | `auditoria` | Log de criação/edição/exclusão em qualquer entidade, com estado antes/depois em JSON (RF020) |
 
 ### Relacionamentos-chave
@@ -121,7 +123,9 @@ Editável no Lucidchart: **https://lucid.app/lucidchart/c39b2c15-8610-446b-8cff-
 - `doacao_itens.doacao_id → doacoes.id`, `doacao_itens.item_id → itens.id`, `doacao_itens.projeto_id → projetos.id`
 - `termos.doacao_id → doacoes.id` (1:1)
 - `evidencias.instituicao_id → instituicoes.id`, `evidencias.doacao_id → doacoes.id` (opcional), `evidencias.enviado_por → usuarios.id`
+- `trocas.item_entregue_id → itens.id`, `trocas.item_recebido_id → itens.id`, `trocas.usuario_id → usuarios.id`
 - `auditoria.usuario_id → usuarios.id`
+- `configuracoes` não tem FK — é só chave/valor, sem relacionamento com outras tabelas.
 - Todas as tabelas de operação (`entradas`, `producoes`, `doacoes`) têm `criado_por → usuarios.id` para rastreabilidade de quem lançou o registro.
 
 O **multiplicador de impacto** em `itens` é o mecanismo central de cálculo de indicadores: cada quantidade movimentada (entrada, produção, doação) é ponderada por esse valor para chegar a métricas como "peso equivalente de impacto social".
@@ -137,13 +141,15 @@ producao_salvar.php     → estoque_movimentar(..., -qtd_consumida,   'producao_
 doacoes.php (confirmar) → estoque_movimentar(..., -quantidade, 'doacao')
 doacoes_cancelar.php    → estoque_movimentar(..., +quantidade, 'ajuste', 'doacao_cancelada')
 estoque_ajustar.php     → estoque_movimentar(..., ±delta,      'ajuste')
+trocas_salvar.php       → estoque_movimentar(..., -qtd_entregue, 'troca')
+                         → estoque_movimentar(..., +qtd_recebida, 'troca')
 ```
 
 Garantias da função:
 
 - **Saldo nunca fica negativo** (RN015): o `UPDATE` checa `saldo + delta >= 0` na própria query (`WHERE saldo + ? >= 0`), não numa leitura anterior — evita a corrida entre ler o saldo e gravar o nono, caso duas operações concorrentes mexam no mesmo item. Se a condição falhar, `rowCount() === 0` e a função lança `RuntimeException`, revertida pela transação da tela chamadora.
 - **Toda movimentação é logada em `movimentacoes`**, com o `saldo_apos` (saldo já atualizado) e o usuário autor — histórico completo e auditável, não só o saldo final.
-- **Tipos usados**: `entrada`, `producao_consumo`, `producao_gerado`, `doacao`, `ajuste` (este último cobre tanto ajustes manuais quanto reversões, como o cancelamento de uma doação).
+- **Tipos usados**: `entrada`, `producao_consumo`, `producao_gerado`, `doacao`, `ajuste` (este último cobre tanto ajustes manuais quanto reversões, como o cancelamento de uma doação) e `troca` (tarefa 8.2 — as duas pontas de uma troca solidária, uma negativa e uma positiva).
 - Testada em `tests/run.php` ("Integração: saldo de estoque nunca fica negativo").
 
 ## 4. Infraestrutura (Docker)

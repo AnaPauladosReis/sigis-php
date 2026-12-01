@@ -375,6 +375,25 @@ INSERT INTO configuracoes (chave, valor) VALUES
 ('termo_numero_inicial', '1');
 
 -- ---------------------------------------------------------
+-- Trocas solidarias (RF027, tarefa 8.2)
+-- ---------------------------------------------------------
+CREATE TABLE trocas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  data_troca DATE NOT NULL,
+  parceiro VARCHAR(150) NOT NULL,
+  item_entregue_id INT NOT NULL,
+  qtd_entregue DECIMAL(12,3) NOT NULL,
+  item_recebido_id INT NOT NULL,
+  qtd_recebida DECIMAL(12,3) NOT NULL,
+  observacao VARCHAR(255) NULL,
+  usuario_id INT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (item_entregue_id) REFERENCES itens(id),
+  FOREIGN KEY (item_recebido_id) REFERENCES itens(id),
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
 -- Auditoria (RF020, RN030, RN034, RNF008)
 -- ---------------------------------------------------------
 CREATE TABLE auditoria (

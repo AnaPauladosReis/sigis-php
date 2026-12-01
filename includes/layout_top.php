@@ -25,6 +25,7 @@ $screenTitles = array(
     'perfil' => 'Meu Perfil',
     'auditoria' => 'Auditoria',
     'configuracoes' => 'Configurações',
+    'trocas' => 'Trocas Solidárias',
 );
 if (empty($pageTitle)) {
     $pageTitle = isset($screenTitles[$active]) ? $screenTitles[$active] : 'SIGIS';
@@ -46,6 +47,7 @@ $navConfig = array(
         array('id' => 'producao', 'label' => 'Produção Social', 'acao' => 'operacoes'),
         array('id' => 'doacoes', 'label' => 'Direcionamento de Doações', 'acao' => 'doacoes'),
         array('id' => 'doacoes_historico', 'label' => 'Histórico de Doações', 'acao' => 'doacoes'),
+        array('id' => 'trocas', 'label' => 'Trocas Solidárias', 'acao' => 'operacoes'),
     )),
     array('label' => 'Documentos', 'items' => array(
         array('id' => 'termo', 'label' => 'Termo de Doação'),

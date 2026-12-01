@@ -137,6 +137,14 @@ Fluxo em 3 passos (wizard). Restrito à ação `doacoes` (só Administrador).
 
 Mesma restrição (`doacoes`). Lista todas as doações já direcionadas, com filtro por período, instituição e projeto. "Cancelar" numa doação lançada por engano devolve os itens ao estoque e remove o termo associado — fica registrado como um ajuste em Movimentações.
 
+### Trocas Solidárias (tarefa 8.2)
+
+Restrito à ação `operacoes` (Administrador e Colaborador).
+
+1. "+ Nova Troca": data, parceiro (texto livre, ex.: nome da empresa), o material entregue (sai do estoque) com sua quantidade, e o material recebido (entra no estoque) com a sua.
+2. Ao registrar, as duas pontas movimentam o estoque na hora — a entrega não vai adiante se não houver saldo suficiente do material entregue.
+3. A listagem tem filtro por período.
+
 ## Documentos
 
 ### Termo de Doação
