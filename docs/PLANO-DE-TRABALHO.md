@@ -365,7 +365,7 @@ O campo "Buscar em SIGIS…" em `includes/layout_top.php` não faz nada (`onsubm
 ### [x] 8.1 Configurações do sistema (RF022)
 Os dados do termo (`TERMO_REGIONAL`, `TERMO_CIDADE`, `TERMO_SIGNATARIO_NOME`, `TERMO_SIGNATARIO_CARGO`) estão fixos com `define()` em `termo.php`. Criar tabela `configuracoes (chave, valor)` e tela `configuracoes.php` (Administrador) para esses campos e para o número inicial do termo. Registrar alterações na auditoria.
 
-### [ ] 8.2 Trocas solidárias (RF027)
+### [x] 8.2 Trocas solidárias (RF027)
 Tabela `trocas (id, data, parceiro, item_entregue_id, qtd_entregue, item_recebido_id, qtd_recebida, observacao, usuario_id)`; telas `trocas.php` + `trocas_salvar.php`; as duas pontas movimentam o estoque via `estoque_movimentar()` (tipo `troca`).
 
 ### [ ] 8.3 Parametrização das vidas impactadas (RF026)
