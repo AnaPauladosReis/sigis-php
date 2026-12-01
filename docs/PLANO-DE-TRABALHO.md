@@ -368,7 +368,7 @@ Os dados do termo (`TERMO_REGIONAL`, `TERMO_CIDADE`, `TERMO_SIGNATARIO_NOME`, `T
 ### [x] 8.2 Trocas solidárias (RF027)
 Tabela `trocas (id, data, parceiro, item_entregue_id, qtd_entregue, item_recebido_id, qtd_recebida, observacao, usuario_id)`; telas `trocas.php` + `trocas_salvar.php`; as duas pontas movimentam o estoque via `estoque_movimentar()` (tipo `troca`).
 
-### [ ] 8.3 Parametrização das vidas impactadas (RF026)
+### [x] 8.3 Parametrização das vidas impactadas (RF026)
 Já atendido em parte (multiplicador por item, editável; vidas gravadas na doação). Completar com a auditoria do multiplicador (6.1) e com texto de ajuda na tela de itens explicando a regra.
 
 ---
