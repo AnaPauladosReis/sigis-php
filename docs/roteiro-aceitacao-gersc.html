@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SIGIS — Roteiro de Aceitação com a GERSC</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; color: #28333a; font-size: 13px; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { margin: 0 0 8px; font-weight: 700; }
+  p { margin: 0 0 8px; }
+
+  .header { border-bottom: 4px solid #1b6e64; padding-bottom: 14px; margin-bottom: 18px; }
+  .eyebrow { letter-spacing: 3px; color: #6c7a77; font-size: 11px; text-transform: uppercase; }
+  .header h1 { font-size: 24px; color: #1b6e64; margin: 4px 0 6px; }
+  .header .sub { color: #555; font-size: 12.5px; }
+
+  table.fields { width: 100%; margin-bottom: 18px; }
+  table.fields td { border: none; padding: 4px 0; font-size: 12.5px; }
+  table.fields td.lbl { width: 110px; color: #555; }
+  .fill-line { display:inline-block; border-bottom: 1px solid #999; min-width: 220px; height: 16px; }
+
+  .cat { background: #1b6e64; color: #fff; border-radius: 6px; padding: 8px 14px; margin: 18px 0 8px; font-size: 14px; font-weight: 700; }
+  .cat:first-of-type { margin-top: 4px; }
+
+  ul.checklist { list-style: none; margin: 0 0 4px; padding: 0; }
+  ul.checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 2px; border-bottom: 1px dotted #ddd; }
+  ul.checklist li:last-child { border-bottom: none; }
+  .chk { flex: 0 0 auto; width: 16px; height: 16px; border: 1.5px solid #1b6e64; border-radius: 3px; margin-top: 2px; }
+  .item-text { flex: 1 1 auto; }
+  .note-line { display:block; border-bottom: 1px dotted #bbb; height: 16px; margin-top: 4px; }
+
+  table.summary { width: 100%; margin-top: 8px; font-size: 12px; }
+  table.summary th, table.summary td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.summary th { background: #f2f4f3; }
+  table.summary td.res { width: 90px; }
+  table.summary td.data { width: 70px; }
+
+  .page-break { page-break-before: always; }
+  .obs-box { border: 1px solid #ccc; border-radius: 6px; min-height: 160px; padding: 10px; margin-top: 8px; }
+  .obs-box .ruled-line { border-bottom: 1px dotted #ccc; height: 26px; }
+  .footer-note { color: #888; font-size: 10.5px; margin-top: 4px; }
+  code { background:#eef1ef; border-radius:3px; padding:1px 5px; font-size:11.5px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">SIGIS — Tarefa 10.4</div>
+  <h1>Roteiro de Aceitação com a GERSC</h1>
+  <div class="sub">Checklist de aceitação com os critérios do documento da GERSC. Marcar cada item durante a sessão e registrar o resultado na tabela-resumo ao final.</div>
+</div>
+
+<table class="fields">
+  <tr>
+    <td class="lbl">Data da sessão:</td><td><span class="fill-line"></span></td>
+    <td class="lbl" style="padding-left:30px;">Participantes:</td><td><span class="fill-line"></span></td>
+  </tr>
+</table>
+
+<div class="cat">Controle dos projetos sociais</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Criar um projeto social novo (nome, descrição, grupo de impacto) e confirmar que aparece na listagem.</span></li>
+  <li><span class="chk"></span><span class="item-text">Editar esse projeto e mudar o status para "Encerrado"; confirmar que reflete na listagem.</span></li>
+  <li><span class="chk"></span><span class="item-text">Tentar excluir um projeto que já tem itens/entradas vinculados e confirmar que o sistema bloqueia a exclusão (RN037 — nunca excluir cadastro em uso).</span></li>
+</ul>
+
+<div class="cat">Entradas e saídas de materiais</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Registrar uma entrada de material vinculada a um projeto e a uma origem; conferir que o saldo do item sobe em Estoque.</span></li>
+  <li><span class="chk"></span><span class="item-text">Conferir no Histórico de Movimentações que essa entrada aparece com o saldo resultante correto.</span></li>
+  <li><span class="chk"></span><span class="item-text">Ajustar manualmente o saldo de um item (Estoque → Ajustar) com um motivo; conferir que aparece como <code>ajuste</code> no histórico.</span></li>
+</ul>
+
+<div class="cat">Produção social</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Registrar uma produção que consome um item do estoque e gera outro; conferir que o saldo do item consumido desce e do item gerado sobe, na hora.</span></li>
+  <li><span class="chk"></span><span class="item-text">Conferir que o resíduo reaproveitado (kg) informado aparece corretamente na listagem de produções.</span></li>
+</ul>
+
+<div class="cat">Cálculo automático das vidas impactadas</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Direcionar uma doação com pelo menos 2 itens de multiplicadores diferentes; conferir que o total de vidas impactadas mostrado na revisão bate com "quantidade × multiplicador" somado entre os itens.</span></li>
+  <li><span class="chk"></span><span class="item-text">Conferir que esse mesmo valor aparece no Termo de Doação gerado e soma corretamente no KPI "Vidas impactadas" do Dashboard.</span></li>
+</ul>
+
+<div class="cat">Geração automática do termo de doação</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Confirmar uma doação e verificar que o termo é gerado automaticamente (sem nenhum passo manual), numerado <code>NNN/AAAA</code>.</span></li>
+  <li><span class="chk"></span><span class="item-text">Confirmar uma segunda doação no mesmo ano e checar que o número é o próximo da sequência.</span></li>
+  <li><span class="chk"></span><span class="item-text">Confirmar com a GERSC se a numeração reiniciar a cada ano novo (já implementado) está de acordo com o esperado — decisão #5 do plano de trabalho.</span></li>
+</ul>
+
+<div class="page-break"></div>
+
+<div class="cat" style="margin-top:4px;">Evidências</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Enviar uma evidência (foto) vinculada a uma instituição, uma vez sem vínculo a doação e outra vez vinculada a uma doação específica.</span></li>
+  <li><span class="chk"></span><span class="item-text">Conferir que as duas aparecem na listagem de Evidências, filtráveis por instituição e período.</span></li>
+</ul>
+
+<div class="cat">Indicadores atualizados</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">No Dashboard, conferir que os KPIs refletem os lançamentos feitos nesta sessão (instituições atendidas, projetos ativos, doações, itens produzidos/doados, resíduos, vidas impactadas, toneladas reutilizadas).</span></li>
+  <li><span class="chk"></span><span class="item-text">Trocar o filtro de período (Mês atual / Ano atual / Personalizado) e conferir que os números mudam de acordo.</span></li>
+</ul>
+
+<div class="cat">Relatórios</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Visualizar cada um dos 6 relatórios gerenciais (projetos, instituições, entradas, produção, doações, vidas impactadas).</span></li>
+  <li><span class="chk"></span><span class="item-text">Exportar pelo menos um relatório em CSV e abrir numa planilha pra conferir que os dados batem com o visualizado no sistema.</span></li>
+</ul>
+
+<div class="cat">Rastreabilidade</div>
+<ul class="checklist">
+  <li><span class="chk"></span><span class="item-text">Na tela de Auditoria, conferir que as ações feitas durante a sessão aparecem com usuário, data e o que mudou.</span></li>
+  <li><span class="chk"></span><span class="item-text">Conferir que cada lançamento (entrada, produção, doação) mostra quem o criou, no Histórico de Movimentações e nas listagens.</span></li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2 style="color:#1b6e64; font-size:18px; margin-top:4px;">Resumo</h2>
+<table class="summary">
+  <tr><th>Critério</th><th class="res">Resultado</th><th class="data">Data</th><th>Observações</th></tr>
+  <tr><td>Controle dos projetos sociais</td><td></td><td></td><td></td></tr>
+  <tr><td>Registro de entradas e saídas de materiais</td><td></td><td></td><td></td></tr>
+  <tr><td>Produção social</td><td></td><td></td><td></td></tr>
+  <tr><td>Cálculo automático das vidas impactadas</td><td></td><td></td><td></td></tr>
+  <tr><td>Geração automática do termo de doação</td><td></td><td></td><td></td></tr>
+  <tr><td>Evidências</td><td></td><td></td><td></td></tr>
+  <tr><td>Indicadores atualizados</td><td></td><td></td><td></td></tr>
+  <tr><td>Relatórios</td><td></td><td></td><td></td></tr>
+  <tr><td>Rastreabilidade</td><td></td><td></td><td></td></tr>
+</table>
+
+<h2 style="color:#1b6e64; font-size:18px; margin-top:22px;">Ajustes solicitados pela GERSC</h2>
+<p class="footer-note">O que foi pedido, e em qual tarefa/commit foi resolvido.</p>
+<div class="obs-box">
+  <div class="ruled-line"></div>
+  <div class="ruled-line"></div>
+  <div class="ruled-line"></div>
+  <div class="ruled-line"></div>
+  <div class="ruled-line"></div>
+  <div class="ruled-line"></div>
+</div>
+
+</body>
+</html>
